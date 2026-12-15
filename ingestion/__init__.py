@@ -1,0 +1,1 @@
+"""ArXivMind offline ingestion package."""

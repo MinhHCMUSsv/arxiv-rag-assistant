@@ -1,0 +1,366 @@
+{
+  "corpus_version": "v1.0-45papers",
+  "description": "Curated 45 landmark arXiv papers (2022-2025) across RAG & Retrieval, LLM Agents & Reasoning, and Document AI & Long-Context.",
+  "papers": [
+    {
+      "arxiv_id": "2312.10997",
+      "short_name": "RAG Survey",
+      "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+      "year": 2023,
+      "category": "rag_retrieval",
+      "focus": "Taxonomy of Naive, Advanced, and Modular RAG paradigms and evaluation frameworks"
+    },
+    {
+      "arxiv_id": "2501.09136",
+      "short_name": "Agentic RAG Survey",
+      "title": "Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG",
+      "year": 2025,
+      "category": "rag_retrieval",
+      "focus": "Single-agent and multi-agent RAG routing, planning, and reflection architectures"
+    },
+    {
+      "arxiv_id": "2310.11511",
+      "short_name": "Self-RAG",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "year": 2023,
+      "category": "rag_retrieval",
+      "focus": "Adaptive retrieval and reflection tokens evaluated on PopQA, TriviaQA, PubHealth, and ASQA"
+    },
+    {
+      "arxiv_id": "2401.15884",
+      "short_name": "Corrective RAG (CRAG)",
+      "title": "Corrective Retrieval Augmented Generation",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Lightweight retrieval evaluator triggering Correct, Ambiguous, or Incorrect corrective actions"
+    },
+    {
+      "arxiv_id": "2406.04744",
+      "short_name": "CRAG Benchmark",
+      "title": "CRAG -- Comprehensive RAG Benchmark",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "4,409 QA pairs measuring accuracy, hallucination, and missing rates across 5 domains"
+    },
+    {
+      "arxiv_id": "2403.14403",
+      "short_name": "Adaptive-RAG",
+      "title": "Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Complexity classifier dynamically choosing non-retrieval, single-step, or multi-step RAG"
+    },
+    {
+      "arxiv_id": "2401.18059",
+      "short_name": "RAPTOR",
+      "title": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Hierarchical recursive clustering and summarization tree evaluated on QuALITY, QASPER, NarrativeQA"
+    },
+    {
+      "arxiv_id": "2404.16130",
+      "short_name": "GraphRAG",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Entity knowledge graph with Leiden community summaries for global sensemaking queries"
+    },
+    {
+      "arxiv_id": "2405.14831",
+      "short_name": "HippoRAG",
+      "title": "HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Personalized PageRank over schemaless KG improving multi-hop QA on MuSiQue and 2WikiMultiHopQA"
+    },
+    {
+      "arxiv_id": "2502.14802",
+      "short_name": "HippoRAG 2",
+      "title": "From RAG to Memory: Non-Parametric Continual Learning for Large Language Models",
+      "year": 2025,
+      "category": "rag_retrieval",
+      "focus": "Adding passage nodes and recognition memory to HippoRAG for associative and factual QA"
+    },
+    {
+      "arxiv_id": "2410.05779",
+      "short_name": "LightRAG",
+      "title": "LightRAG: Simple and Fast Retrieval-Augmented Generation",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Dual-level (low-level and high-level) graph-enhanced retrieval with lower token cost than GraphRAG"
+    },
+    {
+      "arxiv_id": "2309.15217",
+      "short_name": "RAGAS",
+      "title": "RAGAs: Automated Evaluation of Retrieval Augmented Generation",
+      "year": 2023,
+      "category": "rag_retrieval",
+      "focus": "Reference-free LLM evaluation metrics: Faithfulness, Answer Relevance, and Context Relevance"
+    },
+    {
+      "arxiv_id": "2212.10496",
+      "short_name": "HyDE",
+      "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+      "year": 2022,
+      "category": "rag_retrieval",
+      "focus": "Hypothetical Document Embeddings for zero-shot dense retrieval across web and low-resource tasks"
+    },
+    {
+      "arxiv_id": "2304.09542",
+      "short_name": "RankGPT",
+      "title": "Is ChatGPT Good at Search? Investigating Large Language Models as Re-Ranking Agents",
+      "year": 2023,
+      "category": "rag_retrieval",
+      "focus": "Permutation generation and sliding-window listwise reranking on TREC DL and BEIR"
+    },
+    {
+      "arxiv_id": "2305.06983",
+      "short_name": "FLARE",
+      "title": "Active Retrieval Augmented Generation",
+      "year": 2023,
+      "category": "rag_retrieval",
+      "focus": "Forward-Looking Active Retrieval triggered by low-probability upcoming sentence tokens"
+    },
+    {
+      "arxiv_id": "2407.08223",
+      "short_name": "Speculative RAG",
+      "title": "Speculative RAG: Enhancing Retrieval Augmented Generation through Drafting",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Parallel specialist drafting on clustered documents verified by a generalist LLM"
+    },
+    {
+      "arxiv_id": "2409.05591",
+      "short_name": "MemoRAG",
+      "title": "MemoRAG: Boosting Long Context Processing with Global Memory-Enhanced Retrieval Augmentation",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Dual-system architecture using a compressed global memory model to generate retrieval clues"
+    },
+    {
+      "arxiv_id": "2407.21059",
+      "short_name": "Modular RAG",
+      "title": "Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Three-tier modular RAG taxonomy of modules, sub-modules, and orchestration flow patterns"
+    },
+    {
+      "arxiv_id": "2409.04701",
+      "short_name": "Late Chunking",
+      "title": "Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Applying transformer self-attention over full documents prior to chunk-level mean pooling"
+    },
+    {
+      "arxiv_id": "2402.03216",
+      "short_name": "BGE M3-Embedding",
+      "title": "M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "Unified dense, lexical sparse, and multi-vector retrieval across 100+ languages up to 8192 tokens"
+    },
+    {
+      "arxiv_id": "2409.10173",
+      "short_name": "jina-embeddings-v3",
+      "title": "jina-embeddings-v3: Multilingual Embeddings With Task LoRA",
+      "year": 2024,
+      "category": "rag_retrieval",
+      "focus": "570M multilingual embedding model with task-specific LoRA adapters and Matryoshka truncation"
+    },
+    {
+      "arxiv_id": "2210.03629",
+      "short_name": "ReAct",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "year": 2022,
+      "category": "llm_agents",
+      "focus": "Interleaved reasoning traces and action execution evaluated on HotpotQA, Fever, and ALFWorld"
+    },
+    {
+      "arxiv_id": "2303.11366",
+      "short_name": "Reflexion",
+      "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "Episodic verbal self-reflection memory improving coding (HumanEval) and decision-making agents"
+    },
+    {
+      "arxiv_id": "2302.04761",
+      "short_name": "Toolformer",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "Self-supervised filtering of API calls based on loss reduction for calculator, QA, search, translation"
+    },
+    {
+      "arxiv_id": "2305.10601",
+      "short_name": "Tree of Thoughts",
+      "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "BFS/DFS search with state evaluation over coherent thoughts on Game of 24, Creative Writing, Mini Crosswords"
+    },
+    {
+      "arxiv_id": "2305.16291",
+      "short_name": "Voyager",
+      "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "Automatic curriculum, executable skill library, and iterative prompting in Minecraft"
+    },
+    {
+      "arxiv_id": "2305.15334",
+      "short_name": "Gorilla",
+      "title": "Gorilla: Large Language Model Connected with Massive APIs",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "Retriever-aware fine-tuning and APIBench reducing API call hallucinations"
+    },
+    {
+      "arxiv_id": "2307.16789",
+      "short_name": "ToolLLM / ToolBench",
+      "title": "ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "DFSDT search algorithm, ToolBench 16,464 RapidAPI dataset, and ToolEval evaluator"
+    },
+    {
+      "arxiv_id": "2308.00352",
+      "short_name": "MetaGPT",
+      "title": "MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "Encoding Standard Operating Procedures (SOPs) and structured artifacts to reduce cascading hallucinations"
+    },
+    {
+      "arxiv_id": "2308.03688",
+      "short_name": "AgentBench",
+      "title": "AgentBench: Evaluating LLMs as Agents",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "Multi-dimensional benchmark across 8 interactive environments (OS, DB, KG, Web, Games)"
+    },
+    {
+      "arxiv_id": "2308.08155",
+      "short_name": "AutoGen",
+      "title": "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "Conversable agents integrating LLMs, tools, and human-in-the-loop workflows"
+    },
+    {
+      "arxiv_id": "2310.04406",
+      "short_name": "LATS",
+      "title": "Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models",
+      "year": 2023,
+      "category": "llm_agents",
+      "focus": "Monte Carlo Tree Search combining LLM value functions, external feedback, and self-reflection"
+    },
+    {
+      "arxiv_id": "2404.07972",
+      "short_name": "OSWorld",
+      "title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+      "year": 2024,
+      "category": "llm_agents",
+      "focus": "369 real Ubuntu/Windows/macOS tasks exposing the large gap between humans and VLM agents"
+    },
+    {
+      "arxiv_id": "2405.15793",
+      "short_name": "SWE-agent",
+      "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+      "year": 2024,
+      "category": "llm_agents",
+      "focus": "Agent-Computer Interface (ACI) design driving major pass@1 gains on SWE-bench"
+    },
+    {
+      "arxiv_id": "2307.03172",
+      "short_name": "Lost in the Middle",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "year": 2023,
+      "category": "document_ai",
+      "focus": "U-shaped performance curve showing degradation when relevant evidence sits in the middle of context"
+    },
+    {
+      "arxiv_id": "2308.13418",
+      "short_name": "Nougat",
+      "title": "Nougat: Neural Optical Understanding for Academic Documents",
+      "year": 2023,
+      "category": "document_ai",
+      "focus": "Visual encoder-decoder Transformer converting scientific PDF pages directly to LaTeX/Markdown"
+    },
+    {
+      "arxiv_id": "2308.14508",
+      "short_name": "LongBench",
+      "title": "LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding",
+      "year": 2023,
+      "category": "document_ai",
+      "focus": "21 English and Chinese datasets across 6 long-context categories comparing retrieval vs long context"
+    },
+    {
+      "arxiv_id": "2401.00908",
+      "short_name": "DocLLM",
+      "title": "DocLLM: A Layout-Aware Generative Language Model for Multimodal Document Understanding",
+      "year": 2024,
+      "category": "document_ai",
+      "focus": "Disentangled spatial attention over bounding boxes without heavy visual encoders"
+    },
+    {
+      "arxiv_id": "2404.06654",
+      "short_name": "RULER",
+      "title": "RULER: What's the Real Context Size of Your Long-Context Language Models?",
+      "year": 2024,
+      "category": "document_ai",
+      "focus": "Synthetic stress tests showing effective context length lags far behind claimed context windows"
+    },
+    {
+      "arxiv_id": "2407.01449",
+      "short_name": "ColPali",
+      "title": "ColPali: Efficient Document Retrieval with Vision Language Models",
+      "year": 2024,
+      "category": "document_ai",
+      "focus": "Late-interaction multi-vector visual document retrieval outperforming OCR pipelines on ViDoRe"
+    },
+    {
+      "arxiv_id": "2408.09869",
+      "short_name": "Docling",
+      "title": "Docling Technical Report",
+      "year": 2024,
+      "category": "document_ai",
+      "focus": "IBM open-source PDF parser combining DocLayNet layout analysis and TableFormer table extraction"
+    },
+    {
+      "arxiv_id": "2409.18839",
+      "short_name": "MinerU",
+      "title": "MinerU: An Open-Source Solution for Precise Document Content Extraction",
+      "year": 2024,
+      "category": "document_ai",
+      "focus": "Multi-stage PDF-Extract-Kit pipeline preserving reading order, formulas, and tables"
+    },
+    {
+      "arxiv_id": "2412.07626",
+      "short_name": "OmniDocBench",
+      "title": "OmniDocBench: Benchmarking Diverse PDF Document Parsing with Comprehensive Annotations",
+      "year": 2024,
+      "category": "document_ai",
+      "focus": "Comprehensive PDF parsing benchmark comparing Docling, MinerU, Nougat, Marker, and VLMs"
+    },
+    {
+      "arxiv_id": "2412.15204",
+      "short_name": "LongBench v2",
+      "title": "LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks",
+      "year": 2024,
+      "category": "document_ai",
+      "focus": "503 challenging multiple-choice questions spanning 8k to 2M words requiring deep reasoning"
+    },
+    {
+      "arxiv_id": "2503.11576",
+      "short_name": "SmolDocling",
+      "title": "SmolDocling: An ultra-compact vision-language model for end-to-end multi-modal document conversion",
+      "year": 2025,
+      "category": "document_ai",
+      "focus": "256M-parameter VLM using DocTags markup for fast full-page conversion of tables, code, and equations"
+    }
+  ]
+}

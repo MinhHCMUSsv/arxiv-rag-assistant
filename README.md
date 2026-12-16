@@ -9,7 +9,7 @@
 [![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> Production-grade **Corrective & Agentic RAG** over **45 curated arXiv papers (2022–2025)** across **RAG & Retrieval**, **LLM Agents**, and **Document AI** — built with layout-aware PDF parsing, Hybrid Search (Dense + BM25 RRF), Cross-Encoder Reranking, 2-Tier Semantic Caching, strict anti-hallucination abstention, and an 80-question Ablation Study on a **\$0 Free-Tier** cloud architecture.
+> Production-grade **Corrective & Agentic RAG** over **45 curated arXiv papers (2022–2025)** across **RAG & Retrieval**, **LLM Agents**, and **Document AI** — built with Docling layout/table parsing, Qdrant Hybrid Search (Dense + BM25 RRF), Jina Cross-Encoder Reranking, 2-Tier Semantic Caching, strict anti-hallucination abstention, and an 80-question Ablation Study on a **\$0 Free-Tier** cloud stack.
 
 ---
 
@@ -17,65 +17,64 @@
 
 ```mermaid
 flowchart LR
-    A["45 arXiv PDFs"] --> B["Docling Parser (2-Col + Tables + Sections)"]
-    B --> C["Contextual Chunking + Hash UUID"]
-    C --> D[("Qdrant Cloud: Dense + BM25 Sparse")]
+    A["45 arXiv PDFs"] --> B["Docling (2-Col + 499 Tables)"]
+    B --> C["Contextual Chunking (4,417 chunks)"]
+    C --> D[("Qdrant Cloud: Jina v3 Dense + BM25")]
     U["React UI (Vercel)"] -- "SSE Stream" --> F["FastAPI + LangGraph (HF Spaces)"]
     F <--> SC[("2-Tier Cache: L1 RAM + L2 Qdrant")]
     F <--> D
     F --> R["Jina Reranker v2"]
-    F --> LLM["Groq (Router/Grader) + Gemini Flash (Citations)"]
+    F --> LLM["Groq GPT-OSS (Router/Grader) + Gemini 2.5 Flash"]
     F -. "Traces & Evals" .-> LF["Langfuse Cloud"]
 ```
 
 ### Key Engineering Highlights
-- **Layout-Aware Ingestion**: Parses 2-column scientific PDFs with **Docling**, preserving intact Markdown benchmark tables and section hierarchies (`Method`, `Experiments`, `Limitations`) with contextual prefixes and deterministic `uuid5` incremental upsert.
-- **2-Stage Hybrid Retrieval**: Qdrant **Dense + BM25 Sparse (RRF)** + dynamic metadata filters (`arxiv_id`, `year`, `section`, `chunk_type`) followed by **Jina Cross-Encoder Reranker v2**.
-- **LangGraph Corrective Flow**: Multi-turn history rewriting → query routing & cross-paper decomposition → parallel retrieval → Pydantic evidence grading (max 1 self-corrective retry) → **strict abstention** on out-of-corpus traps + inline citations `[arXiv:ID, Sec., p.X]`.
-- **2-Tier Semantic Cache (\$0)**: L1 in-memory `TTLCache` (<5ms exact match) + L2 Qdrant `semantic_cache` collection (`cosine >= 0.96`, versioned invalidation, <250ms paraphrase hits).
+- **Layout-Aware Ingestion**: Parses 45 two-column PDFs with **Docling**, keeping **499 Markdown benchmark tables intact**, section buckets (`method`, `experiments`, `limitations`), contextual prefixes, and deterministic `uuid5` incremental upsert (`4,417` advanced chunks vs `5,611` naive `pypdf` chunks).
+- **2-Stage Hybrid Retrieval**: **Jina Embeddings v3** (Task LoRA `retrieval.passage` / `retrieval.query`, `dim=768`) + local **Qdrant BM25** (<15MB RAM) fused via Qdrant **RRF** + dynamic metadata filters + **Jina Reranker v2 Multilingual**.
+- **LangGraph Corrective Flow**: Multi-turn history rewrite → 45-paper aware router & balanced cross-paper fan-out → parallel hybrid retrieval → Pydantic evidence grading (`openai/gpt-oss-20b`, max 1 self-corrective retry) → **strict abstention** on out-of-corpus traps + inline citations `[arXiv:ID, Sec., p.X]` via **Gemini 2.5 Flash**.
+- **2-Tier Semantic Cache (\$0)**: L1 in-memory `TTLCache` (<5ms exact hit) + L2 Qdrant `semantic_cache` (`cosine >= 0.96`, versioned invalidation, <250ms paraphrase hits).
 
 ---
 
-## Project Roadmap & Status
+## API Endpoints & Roadmap
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/health` | `GET` | Qdrant connectivity, collection point counts, active model lineup |
+| `/api/papers` | `GET` | Searchable 45-paper corpus catalog (`category`, `year`, `q` filters) |
+| `/api/chat` | `POST` | Synchronous LangGraph Corrective RAG with citations & trace |
+| `/api/chat/stream` | `POST` | Real-time SSE stream (`trace_step` → `citations` → `token*` → `done`) |
+| `/api/chat/compare` | `POST` | Parallel side-by-side **Naive Baseline** vs **Advanced CRAG** comparison |
+| `/api/benchmark` | `GET` | Reproducible 4-stage Ablation Study results (Phase 3) |
 
 | Phase | Scope | Status |
 |---|---|---|
-| **Phase 1** | Repo setup, 45-paper manifest, resumable arXiv downloader, Docling & Naive chunkers, Qdrant incremental ingest, unit tests | Completed |
-| **Phase 2** | FastAPI backend, Qdrant Hybrid + Jina Rerank, 2-Tier Cache, LangGraph CRAG, SSE streaming, Langfuse tracing | Pending |
+| **Phase 1** | Repo setup, 45-paper manifest, arXiv downloader, Docling & Naive chunkers, Qdrant ingest, unit tests | Completed |
+| **Phase 2** | FastAPI backend, Qdrant Hybrid + Jina Rerank, 2-Tier Cache, LangGraph CRAG, SSE streaming, Langfuse tracing | Completed |
 | **Phase 3** | 80-question Golden Benchmark (Single, Table, Cross-Paper, Unanswerable) & 4-stage Ablation Study | Pending |
 | **Phase 4** | React UI (Chat + Clickable Citations + Live Trace, Naive vs Advanced Compare, Benchmark & Corpus Explorer) | Pending |
-| **Phase 5** | CI/CD (GitHub Actions), Docker build, public deploy (Vercel + HF Spaces), final benchmark publish | Pending |
-
----
-
-## Corpus & Evaluation Benchmark (Preview)
-
-- **Corpus (`ingestion/papers_manifest.json`)**: 45 verified papers — 21 RAG/Retrieval (*Self-RAG, CRAG, RAPTOR, GraphRAG, HippoRAG 1/2, LightRAG, RAGAS, BGE-M3...*), 13 LLM Agents (*ReAct, Reflexion, Toolformer, MetaGPT, AutoGen, SWE-agent, OSWorld...*), 11 Document AI & Long-Context (*Docling, MinerU, SmolDocling, ColPali, OmniDocBench, RULER, LongBench v2...*).
-- **Ablation Study (`eval/results/ablation_results.json`)**: *Metrics will be published here upon completing Phase 3 (Naive Baseline vs +Docling/Contextual vs +Hybrid BM25 vs +Reranker & LangGraph CRAG).*
+| **Phase 5** | CI/CD (GitHub Actions + Keepalive), Docker deploy (Vercel + HF Spaces), final benchmark publish | Pending |
 
 ---
 
 ## Local Setup (Isolated `.venv`)
 
-> All Python dependencies stay strictly inside isolated virtual environments (`ingestion/.venv` and `backend/.venv`).
+> All Python dependencies stay strictly inside isolated virtual environments (`backend/.venv` and `ingestion/.venv`).
 
 ```powershell
 # 1. Configure free-tier API keys
 Copy-Item .env.example .env
 
-# 2. Setup Ingestion virtual environment (offline PDF parsing & Qdrant indexing)
-python -m venv ingestion\.venv
-.\ingestion\.venv\Scripts\python.exe -m pip install -r ingestion\requirements.txt
-
-# 3. Download 45 arXiv papers, parse with Docling, and upsert to Qdrant Cloud
-.\ingestion\.venv\Scripts\python.exe ingestion\download_papers.py
-.\ingestion\.venv\Scripts\python.exe ingestion\parse_docling.py
-.\ingestion\.venv\Scripts\python.exe ingestion\ingest_qdrant.py --mode both
-
-# 4. Run unit tests (isolated backend/.venv)
+# 2. Install lightweight backend runtime + dev tools inside backend/.venv
 python -m venv backend\.venv
-.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
-.\backend\.venv\Scripts\python.exe -m pytest backend\tests -v
+.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt -r backend\requirements-dev.txt
+
+# 3. Verify lint & unit/contract tests (13 tests)
+.\backend\.venv\Scripts\ruff.exe check .
+.\backend\.venv\Scripts\python.exe -m pytest -v
+
+# 4. Run FastAPI server locally
+.\backend\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8000
 ```
 
 ---

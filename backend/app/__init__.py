@@ -1,0 +1,1 @@
+"""ArXivMind FastAPI backend package."""

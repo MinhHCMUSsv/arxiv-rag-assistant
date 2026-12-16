@@ -1,0 +1,5 @@
+# Minimal dependencies for Qdrant indexing when PDFs were already parsed on Colab
+python-dotenv>=1.0.1
+qdrant-client>=1.12.0
+fastembed>=0.4.2
+google-genai>=1.0.0

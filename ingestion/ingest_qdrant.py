@@ -109,22 +109,76 @@ def ensure_collections(
     )
 
 
+def embed_dense_batch_jina(
+    texts: list[str],
+    *,
+    api_key: str,
+    model: str,
+    output_dim: int,
+    batch_size: int = 64,
+    rpm_sleep_s: float = 0.25,
+) -> list[list[float]]:
+    """Generate Jina v3 passage embeddings (Task LoRA + Matryoshka dim=768) in fast batches."""
+    import httpx
+
+    all_vectors: list[list[float]] = []
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    with httpx.Client(timeout=60.0) as client:
+        for start in range(0, len(texts), batch_size):
+            batch = texts[start : start + batch_size]
+            for attempt in range(1, 7):
+                try:
+                    resp = client.post(
+                        "https://api.jina.ai/v1/embeddings",
+                        headers=headers,
+                        json={
+                            "model": model,
+                            "task": "retrieval.passage",
+                            "dimensions": output_dim,
+                            "truncate": True,
+                            "input": batch,
+                        },
+                    )
+                    resp.raise_for_status()
+                    data = sorted(resp.json()["data"], key=lambda x: x["index"])
+                    if len(data) != len(batch):
+                        raise RuntimeError(f"Expected {len(batch)} embeddings, got {len(data)}")
+                    all_vectors.extend([[float(v) for v in item["embedding"]] for item in data])
+                    break
+                except Exception as exc:
+                    if attempt == 6:
+                        raise RuntimeError(f"Jina embedding batch failed after 6 attempts: {exc}") from exc
+                    wait_s = min(4.0 * attempt, 30.0)
+                    print(f"  [jina embed retry {attempt}/6] {exc} — sleeping {wait_s:.1f}s", flush=True)
+                    time.sleep(wait_s)
+            time.sleep(rpm_sleep_s)
+
+    return all_vectors
+
+
 def embed_dense_batch(
-    genai_client: Any,
+    embed_ctx: dict[str, Any],
     texts: list[str],
     *,
     model: str,
     output_dim: int,
-    batch_size: int = 32,
-    rpm_sleep_s: float = 0.8,
 ) -> list[list[float]]:
-    """Generate Gemini dense embeddings in batches with exponential backoff for free-tier limits."""
+    """Dispatch dense passage embeddings to Jina v3 (default) or Gemini."""
+    if embed_ctx["provider"] == "jina":
+        return embed_dense_batch_jina(
+            texts,
+            api_key=embed_ctx["jina_api_key"],
+            model=model,
+            output_dim=output_dim,
+        )
+
     from google.genai import types
 
+    genai_client = embed_ctx["genai_client"]
     all_vectors: list[list[float]] = []
-    for start in range(0, len(texts), batch_size):
-        batch = texts[start : start + batch_size]
-        for attempt in range(1, 6):
+    for start in range(0, len(texts), 20):
+        batch = texts[start : start + 20]
+        for attempt in range(1, 7):
             try:
                 resp = genai_client.models.embed_content(
                     model=model,
@@ -134,15 +188,18 @@ def embed_dense_batch(
                         output_dimensionality=output_dim,
                     ),
                 )
-                all_vectors.extend([list(e.values) for e in resp.embeddings])
+                vecs = [list(e.values) for e in resp.embeddings]
+                if len(vecs) != len(batch):
+                    raise RuntimeError(f"Expected {len(batch)} embeddings, got {len(vecs)}")
+                all_vectors.extend(vecs)
                 break
             except Exception as exc:
-                if attempt == 5:
-                    raise RuntimeError(f"Embedding batch failed after 5 attempts: {exc}") from exc
-                wait_s = 2.0 * attempt
-                print(f"  [embed retry {attempt}/5] {exc} — sleeping {wait_s:.1f}s")
+                if attempt == 6:
+                    raise RuntimeError(f"Gemini embedding batch failed after 6 attempts: {exc}") from exc
+                wait_s = min(10.0 * attempt, 45.0)
+                print(f"  [gemini embed retry {attempt}/6] {exc} — sleeping {wait_s:.1f}s", flush=True)
                 time.sleep(wait_s)
-        time.sleep(rpm_sleep_s)
+        time.sleep(2.5)
 
     return all_vectors
 
@@ -173,6 +230,7 @@ def upsert_naive_chunks(
     *,
     embed_model: str,
     embed_dim: int,
+    window_size: int = 250,
 ) -> tuple[int, int]:
     from qdrant_client.models import PointStruct
 
@@ -181,19 +239,25 @@ def upsert_naive_chunks(
     if not pending:
         return 0, skipped
 
-    vectors = embed_dense_batch(
-        genai_client,
-        [c.raw_text for c in pending],
-        model=embed_model,
-        output_dim=embed_dim,
-    )
-    points = [
-        PointStruct(id=c.point_id, vector=vec, payload=c.to_payload())
-        for c, vec in zip(pending, vectors, strict=True)
-    ]
-    for start in range(0, len(points), 64):
-        qdrant.upsert(collection_name=collection_name, points=points[start : start + 64], wait=True)
-    return len(points), skipped
+    uploaded = 0
+    total = len(pending)
+    for start in range(0, total, window_size):
+        window = pending[start : start + window_size]
+        vectors = embed_dense_batch(
+            genai_client,
+            [c.raw_text for c in window],
+            model=embed_model,
+            output_dim=embed_dim,
+        )
+        points = [
+            PointStruct(id=c.point_id, vector=vec, payload=c.to_payload())
+            for c, vec in zip(window, vectors, strict=True)
+        ]
+        for p_start in range(0, len(points), 64):
+            qdrant.upsert(collection_name=collection_name, points=points[p_start : p_start + 64], wait=True)
+        uploaded += len(points)
+        print(f"  [{collection_name}] {uploaded}/{total} uploaded...", flush=True)
+    return uploaded, skipped
 
 
 def upsert_advanced_chunks(
@@ -205,6 +269,7 @@ def upsert_advanced_chunks(
     *,
     embed_model: str,
     embed_dim: int,
+    window_size: int = 250,
 ) -> tuple[int, int]:
     from qdrant_client.models import PointStruct, SparseVector
 
@@ -213,32 +278,38 @@ def upsert_advanced_chunks(
     if not pending:
         return 0, skipped
 
-    texts = [c.contextual_text for c in pending]
-    dense_vecs = embed_dense_batch(
-        genai_client,
-        texts,
-        model=embed_model,
-        output_dim=embed_dim,
-    )
-    sparse_vecs = list(bm25_model.embed(texts))
-
-    points = [
-        PointStruct(
-            id=c.point_id,
-            vector={
-                "dense": d_vec,
-                "bm25": SparseVector(
-                    indices=s_vec.indices.tolist(),
-                    values=s_vec.values.tolist(),
-                ),
-            },
-            payload=c.to_payload(),
+    uploaded = 0
+    total = len(pending)
+    for start in range(0, total, window_size):
+        window = pending[start : start + window_size]
+        texts = [c.contextual_text for c in window]
+        dense_vecs = embed_dense_batch(
+            genai_client,
+            texts,
+            model=embed_model,
+            output_dim=embed_dim,
         )
-        for c, d_vec, s_vec in zip(pending, dense_vecs, sparse_vecs, strict=True)
-    ]
-    for start in range(0, len(points), 64):
-        qdrant.upsert(collection_name=collection_name, points=points[start : start + 64], wait=True)
-    return len(points), skipped
+        sparse_vecs = list(bm25_model.embed(texts))
+
+        points = [
+            PointStruct(
+                id=c.point_id,
+                vector={
+                    "dense": d_vec,
+                    "bm25": SparseVector(
+                        indices=s_vec.indices.tolist(),
+                        values=s_vec.values.tolist(),
+                    ),
+                },
+                payload=c.to_payload(),
+            )
+            for c, d_vec, s_vec in zip(window, dense_vecs, sparse_vecs, strict=True)
+        ]
+        for p_start in range(0, len(points), 64):
+            qdrant.upsert(collection_name=collection_name, points=points[p_start : p_start + 64], wait=True)
+        uploaded += len(points)
+        print(f"  [{collection_name}] {uploaded}/{total} uploaded...", flush=True)
+    return uploaded, skipped
 
 
 def collect_chunks(arxiv_ids: list[str], mode: str) -> tuple[list[DocumentChunk], list[DocumentChunk]]:
@@ -290,23 +361,39 @@ def main() -> int:
 
     qdrant_url = os.environ.get("QDRANT_URL")
     qdrant_key = os.environ.get("QDRANT_API_KEY")
-    gemini_key = os.environ.get("GEMINI_API_KEY")
-    if not all([qdrant_url, qdrant_key, gemini_key]):
-        print("ERROR: QDRANT_URL, QDRANT_API_KEY, and GEMINI_API_KEY must be set in .env", file=sys.stderr)
+    provider = os.environ.get("EMBEDDING_PROVIDER", "jina").strip().lower()
+    jina_key = os.environ.get("JINA_API_KEY", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+
+    if not qdrant_url or not qdrant_key:
+        print("ERROR: QDRANT_URL and QDRANT_API_KEY must be set in .env", file=sys.stderr)
+        return 1
+    if provider == "jina" and not jina_key:
+        print("ERROR: JINA_API_KEY must be set when EMBEDDING_PROVIDER=jina", file=sys.stderr)
+        return 1
+    if provider == "gemini" and not gemini_key:
+        print("ERROR: GEMINI_API_KEY must be set when EMBEDDING_PROVIDER=gemini", file=sys.stderr)
         return 1
 
     from fastembed import SparseTextEmbedding
-    from google import genai
     from qdrant_client import QdrantClient
 
-    embed_model = os.environ.get("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001")
-    embed_dim = int(os.environ.get("GEMINI_EMBEDDING_DIM", "768"))
+    embed_dim = int(os.environ.get("EMBEDDING_DIM", os.environ.get("GEMINI_EMBEDDING_DIM", "768")))
+    if provider == "jina":
+        embed_model = os.environ.get("JINA_EMBEDDING_MODEL", "jina-embeddings-v3")
+        embed_ctx: dict[str, Any] = {"provider": "jina", "jina_api_key": jina_key}
+    else:
+        from google import genai
+
+        embed_model = os.environ.get("GEMINI_EMBEDDING_MODEL", "gemini-embedding-2")
+        embed_ctx = {"provider": "gemini", "genai_client": genai.Client(api_key=gemini_key)}
+
     naive_col = os.environ.get("QDRANT_COLLECTION_NAIVE", "arxiv_naive")
     adv_col = os.environ.get("QDRANT_COLLECTION_ADVANCED", "arxiv_advanced")
     cache_col = os.environ.get("QDRANT_COLLECTION_CACHE", "semantic_cache")
+    print(f"Embedding provider={provider} | model={embed_model} | dim={embed_dim}", flush=True)
 
     qdrant = QdrantClient(url=qdrant_url, api_key=qdrant_key, timeout=60.0)
-    genai_client = genai.Client(api_key=gemini_key)
 
     ensure_collections(
         qdrant,
@@ -319,26 +406,26 @@ def main() -> int:
     if args.mode in ("naive", "both") and naive_chunks:
         added, skipped = upsert_naive_chunks(
             qdrant,
-            genai_client,
+            embed_ctx,
             naive_col,
             naive_chunks,
             embed_model=embed_model,
             embed_dim=embed_dim,
         )
-        print(f"[{naive_col}] Upserted {added} new chunks (skipped {skipped} unchanged).")
+        print(f"[{naive_col}] Upserted {added} new chunks (skipped {skipped} unchanged).", flush=True)
 
     if args.mode in ("advanced", "both") and adv_chunks:
         bm25 = SparseTextEmbedding(model_name="Qdrant/bm25")
         added, skipped = upsert_advanced_chunks(
             qdrant,
-            genai_client,
+            embed_ctx,
             bm25,
             adv_col,
             adv_chunks,
             embed_model=embed_model,
             embed_dim=embed_dim,
         )
-        print(f"[{adv_col}] Upserted {added} new chunks (skipped {skipped} unchanged).")
+        print(f"[{adv_col}] Upserted {added} new chunks (skipped {skipped} unchanged).", flush=True)
 
     return 0
 

@@ -41,6 +41,7 @@ data/
 data/raw_pdfs/
 data/parsed/
 data/chunks/
+eval/results/ablation_details.jsonl
 *.pdf
 *.parquet
 *.sqlite

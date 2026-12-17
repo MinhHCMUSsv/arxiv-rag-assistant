@@ -115,6 +115,25 @@ class VectorStoreService:
 
         return await asyncio.to_thread(_run)
 
+    async def search_advanced_dense_only(
+        self,
+        dense_vector: list[float],
+        limit: int = 5,
+    ) -> list[dict[str, Any]]:
+        """Stage 2 Ablation search: Docling + Contextual chunks using Dense vector ONLY (BM25 disabled)."""
+
+        def _run() -> list[dict[str, Any]]:
+            res = self.client.query_points(
+                collection_name=self.settings.qdrant_collection_advanced,
+                query=dense_vector,
+                using="dense",
+                limit=limit,
+                with_payload=True,
+            )
+            return [_point_to_chunk_dict(p) for p in res.points]
+
+        return await asyncio.to_thread(_run)
+
     async def search_hybrid(
         self,
         *,

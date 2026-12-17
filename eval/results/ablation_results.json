@@ -1,0 +1,204 @@
+{
+  "corpus_version": "v1.0-45papers",
+  "generated_at": "2026-12-17T15:54:19.714085+00:00",
+  "sample_size": 20,
+  "total_dataset_size": 80,
+  "dataset_status": "Document-grounded Silver Draft (0/80 human-verified; audit via eval/review_sheet.md)",
+  "stages": [
+    {
+      "stage_id": "stage_1_naive",
+      "label": "Stage 1: Naive Baseline (pypdf + Dense)",
+      "description": "Fixed 800-char pypdf chunks + Jina v3 Dense top-5 + single LLM call",
+      "evaluated_items": 20,
+      "recall_at_5": 0.8778,
+      "mrr_at_5": 0.8689,
+      "table_recall_at_5": 1.0,
+      "cross_paper_recall_at_5": 0.6333,
+      "fact_coverage": 0.44,
+      "citation_precision": 0.7333,
+      "faithfulness": 0.6605,
+      "answer_correctness": 0.5225,
+      "abstention_accuracy": 0.2,
+      "answerable_completion_rate": 0.9333,
+      "p50_latency_ms": 12765.0,
+      "p95_latency_ms": 19196.1
+    },
+    {
+      "stage_id": "stage_2_docling_contextual",
+      "label": "Stage 2: + Docling & Contextual",
+      "description": "Docling 2-col/table chunks + Contextual Prefix, Dense vector ONLY (BM25 disabled)",
+      "evaluated_items": 20,
+      "recall_at_5": 0.8778,
+      "mrr_at_5": 0.9333,
+      "table_recall_at_5": 1.0,
+      "cross_paper_recall_at_5": 0.6333,
+      "fact_coverage": 0.64,
+      "citation_precision": 0.6667,
+      "faithfulness": 0.465,
+      "answer_correctness": 0.6,
+      "abstention_accuracy": 0.2,
+      "answerable_completion_rate": 1.0,
+      "p50_latency_ms": 11445.3,
+      "p95_latency_ms": 25221.0
+    },
+    {
+      "stage_id": "stage_3_hybrid_bm25",
+      "label": "Stage 3: + Hybrid Search (BM25 RRF)",
+      "description": "Stage 2 + Qdrant BM25 Sparse fused via RRF top-5 (no Reranker, no LangGraph)",
+      "evaluated_items": 20,
+      "recall_at_5": 0.8778,
+      "mrr_at_5": 0.9167,
+      "table_recall_at_5": 1.0,
+      "cross_paper_recall_at_5": 0.6333,
+      "fact_coverage": 0.6289,
+      "citation_precision": 0.5333,
+      "faithfulness": 0.47,
+      "answer_correctness": 0.63,
+      "abstention_accuracy": 0.6,
+      "answerable_completion_rate": 1.0,
+      "p50_latency_ms": 13375.0,
+      "p95_latency_ms": 32382.7
+    },
+    {
+      "stage_id": "stage_4_full_arxivmind",
+      "label": "Stage 4: Full ArXivMind (Rerank + LangGraph CRAG)",
+      "description": "Stage 3 + 45-Paper Router, Cross-Paper Fan-Out, Jina Reranker v2, Table Expansion & Grader/Abstention",
+      "evaluated_items": 20,
+      "recall_at_5": 0.9778,
+      "mrr_at_5": 1.0,
+      "table_recall_at_5": 1.0,
+      "cross_paper_recall_at_5": 0.9333,
+      "fact_coverage": 0.7378,
+      "citation_precision": 1.0,
+      "faithfulness": 0.55,
+      "answer_correctness": 0.565,
+      "abstention_accuracy": 1.0,
+      "answerable_completion_rate": 0.9333,
+      "p50_latency_ms": 33035.1,
+      "p95_latency_ms": 57077.8
+    }
+  ],
+  "category_breakdown": {
+    "stage_1_naive": {
+      "single_paper_method": {
+        "count": 5,
+        "recall_at_5": 1.0,
+        "fact_coverage": 0.5833,
+        "answer_correctness": 0.41,
+        "abstention_accuracy": 1.0
+      },
+      "table_numeric": {
+        "count": 5,
+        "recall_at_5": 1.0,
+        "fact_coverage": 0.2,
+        "answer_correctness": 0.2,
+        "abstention_accuracy": 0.8
+      },
+      "cross_paper": {
+        "count": 5,
+        "recall_at_5": 0.6333,
+        "fact_coverage": 0.5367,
+        "answer_correctness": 0.48,
+        "abstention_accuracy": 1.0
+      },
+      "unanswerable_trap": {
+        "count": 5,
+        "recall_at_5": null,
+        "fact_coverage": null,
+        "answer_correctness": 1.0,
+        "abstention_accuracy": 0.2
+      }
+    },
+    "stage_2_docling_contextual": {
+      "single_paper_method": {
+        "count": 5,
+        "recall_at_5": 1.0,
+        "fact_coverage": 0.8833,
+        "answer_correctness": 0.76,
+        "abstention_accuracy": 1.0
+      },
+      "table_numeric": {
+        "count": 5,
+        "recall_at_5": 1.0,
+        "fact_coverage": 0.55,
+        "answer_correctness": 0.4,
+        "abstention_accuracy": 1.0
+      },
+      "cross_paper": {
+        "count": 5,
+        "recall_at_5": 0.6333,
+        "fact_coverage": 0.4867,
+        "answer_correctness": 0.24,
+        "abstention_accuracy": 1.0
+      },
+      "unanswerable_trap": {
+        "count": 5,
+        "recall_at_5": null,
+        "fact_coverage": null,
+        "answer_correctness": 1.0,
+        "abstention_accuracy": 0.2
+      }
+    },
+    "stage_3_hybrid_bm25": {
+      "single_paper_method": {
+        "count": 5,
+        "recall_at_5": 1.0,
+        "fact_coverage": 0.8167,
+        "answer_correctness": 0.78,
+        "abstention_accuracy": 1.0
+      },
+      "table_numeric": {
+        "count": 5,
+        "recall_at_5": 1.0,
+        "fact_coverage": 0.65,
+        "answer_correctness": 0.64,
+        "abstention_accuracy": 1.0
+      },
+      "cross_paper": {
+        "count": 5,
+        "recall_at_5": 0.6333,
+        "fact_coverage": 0.42,
+        "answer_correctness": 0.3,
+        "abstention_accuracy": 1.0
+      },
+      "unanswerable_trap": {
+        "count": 5,
+        "recall_at_5": null,
+        "fact_coverage": null,
+        "answer_correctness": 0.8,
+        "abstention_accuracy": 0.6
+      }
+    },
+    "stage_4_full_arxivmind": {
+      "single_paper_method": {
+        "count": 5,
+        "recall_at_5": 1.0,
+        "fact_coverage": 0.7,
+        "answer_correctness": 0.62,
+        "abstention_accuracy": 1.0
+      },
+      "table_numeric": {
+        "count": 5,
+        "recall_at_5": 1.0,
+        "fact_coverage": 0.8,
+        "answer_correctness": 0.3,
+        "abstention_accuracy": 0.8
+      },
+      "cross_paper": {
+        "count": 5,
+        "recall_at_5": 0.9333,
+        "fact_coverage": 0.7133,
+        "answer_correctness": 0.34,
+        "abstention_accuracy": 1.0
+      },
+      "unanswerable_trap": {
+        "count": 5,
+        "recall_at_5": null,
+        "fact_coverage": null,
+        "answer_correctness": 1.0,
+        "abstention_accuracy": 1.0
+      }
+    }
+  },
+  "notes": "Evaluated 20 stratified questions across 4 isolated ablation stages (5/category on sample run, 20/category on --full). All retrieval and abstention metrics are 100% deterministic."
+}

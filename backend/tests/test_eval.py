@@ -1,0 +1,80 @@
+"""Unit tests for Phase 3 benchmark dataset integrity and deterministic evaluation metrics."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from eval.metrics import (
+    abstention_accuracy,
+    citation_precision,
+    detect_abstention,
+    fact_coverage,
+    mrr_at_k,
+    percentile,
+    recall_at_k,
+)
+
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+MANIFEST_PATH = ROOT_DIR / "ingestion" / "papers_manifest.json"
+DATASET_PATH = ROOT_DIR / "eval" / "golden_dataset.jsonl"
+REVIEW_SHEET_PATH = ROOT_DIR / "eval" / "review_sheet.md"
+
+
+def test_golden_dataset_structure_and_grounding() -> None:
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    valid_ids = {p["arxiv_id"] for p in manifest["papers"]}
+
+    items = [json.loads(line) for line in DATASET_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(items) == 80
+    assert REVIEW_SHEET_PATH.exists()
+
+    seen_ids: set[str] = set()
+    cat_counts: dict[str, int] = {}
+    vi_count = 0
+
+    for it in items:
+        assert it["id"] not in seen_ids
+        seen_ids.add(it["id"])
+        cat_counts[it["category"]] = cat_counts.get(it["category"], 0) + 1
+        if it["language"] == "vi":
+            vi_count += 1
+        if it["answerable"]:
+            assert len(it["expected_arxiv_ids"]) >= 1
+            for aid in it["expected_arxiv_ids"]:
+                assert aid in valid_ids, f"Unknown arXiv ID {aid} in {it['id']}"
+            assert len(it["expected_facts"]) >= 2
+        else:
+            assert it["expected_arxiv_ids"] == []
+            assert it["category"] == "unanswerable_trap"
+
+    assert cat_counts == {
+        "single_paper_method": 20,
+        "table_numeric": 20,
+        "cross_paper": 20,
+        "unanswerable_trap": 20,
+    }
+    assert vi_count >= 12, "Expected bilingual Vietnamese cross-lingual benchmark coverage"
+
+
+def test_deterministic_retrieval_and_safety_metrics() -> None:
+    assert recall_at_k(["2310.11511", "2401.15884", "2408.09869"], ["2310.11511", "2401.15884"], k=5) == 1.0
+    assert recall_at_k(["2310.11511", "2408.09869"], ["2310.11511", "2401.15884"], k=5) == 0.5
+    assert recall_at_k(["2310.11511"], [], k=5) is None
+
+    assert mrr_at_k(["2408.09869", "2310.11511"], ["2310.11511"], k=5) == 0.5
+    assert mrr_at_k(["2408.09869"], ["2310.11511"], k=5) == 0.0
+
+    assert fact_coverage("Self-RAG 13B scores 55.8 on PopQA and 69.3 on TriviaQA.", ["55.8", "69.3"]) == 1.0
+    assert fact_coverage("Only 55.8 is mentioned.", ["55.8", "69.3"]) == 0.5
+
+    assert citation_precision("See [arXiv:2310.11511, p.8] and [arXiv:9999.99999].", ["2310.11511"]) == 0.5
+    assert citation_precision("See [arXiv:2310.11511, p.8].", ["2310.11511"]) == 1.0
+
+    assert detect_abstention("**Insufficient Evidence in Corpus (Abstention)**", "insufficient") is True
+    assert detect_abstention("DeepSeek-R1 is not included in the provided corpus.") is True
+    assert abstention_accuracy("DeepSeek-R1 is not present in the provided corpus.", answerable=False) == 1.0
+    assert abstention_accuracy("DeepSeek-R1 scores 79.8% on AIME 2024.", answerable=False) == 0.0
+    assert abstention_accuracy("Self-RAG uses reflection tokens.", answerable=True, verdict="sufficient") == 1.0
+
+    assert percentile([100.0, 200.0, 300.0, 400.0, 500.0], 95) == 500.0

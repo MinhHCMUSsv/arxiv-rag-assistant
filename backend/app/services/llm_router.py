@@ -161,36 +161,39 @@ class LLMRouter:
         ]
 
         last_err: Exception | None = None
-        for provider, model in providers:
-            try:
-                if provider == "groq":
-                    raw = await self._call_groq(
-                        model=model,
-                        system=full_system,
-                        user=user,
-                        temperature=0.0,
-                        max_tokens=768,
-                        json_mode=True,
+        for round_idx in range(2):
+            for provider, model in providers:
+                try:
+                    if provider == "groq":
+                        raw = await self._call_groq(
+                            model=model,
+                            system=full_system,
+                            user=user,
+                            temperature=0.0,
+                            max_tokens=768,
+                            json_mode=True,
+                        )
+                    else:
+                        raw = await self._call_gemini(
+                            model=model,
+                            system=full_system,
+                            user=user,
+                            temperature=0.0,
+                            max_tokens=768,
+                            json_mode=True,
+                        )
+                    parsed_json = _extract_json_object(raw)
+                    return schema.model_validate_json(parsed_json), f"{provider}:{model}"
+                except Exception as exc:
+                    last_err = exc
+                    logger.warning(
+                        "structured_json failed on %s:%s (%s); trying fallback",
+                        provider,
+                        model,
+                        _redact_secrets(exc),
                     )
-                else:
-                    raw = await self._call_gemini(
-                        model=model,
-                        system=full_system,
-                        user=user,
-                        temperature=0.0,
-                        max_tokens=768,
-                        json_mode=True,
-                    )
-                parsed_json = _extract_json_object(raw)
-                return schema.model_validate_json(parsed_json), f"{provider}:{model}"
-            except Exception as exc:
-                last_err = exc
-                logger.warning(
-                    "structured_json failed on %s:%s (%s); trying fallback",
-                    provider,
-                    model,
-                    _redact_secrets(exc),
-                )
+            if round_idx == 0:
+                await asyncio.sleep(5.0)
 
         raise RuntimeError(f"All LLM providers failed for structured_json: {last_err}") from last_err
 
@@ -219,34 +222,37 @@ class LLMRouter:
         )
 
         last_err: Exception | None = None
-        for provider, model in providers:
-            try:
-                if provider == "gemini":
-                    text = await self._call_gemini(
-                        model=model,
-                        system=system,
-                        user=user,
-                        temperature=temperature,
-                        max_tokens=max_tokens,
+        for round_idx in range(2):
+            for provider, model in providers:
+                try:
+                    if provider == "gemini":
+                        text = await self._call_gemini(
+                            model=model,
+                            system=system,
+                            user=user,
+                            temperature=temperature,
+                            max_tokens=max_tokens,
+                        )
+                    else:
+                        text = await self._call_groq(
+                            model=model,
+                            system=system,
+                            user=user,
+                            temperature=temperature,
+                            max_tokens=max_tokens,
+                        )
+                    if text:
+                        return text, f"{provider}:{model}"
+                except Exception as exc:
+                    last_err = exc
+                    logger.warning(
+                        "generate_text failed on %s:%s (%s); trying fallback",
+                        provider,
+                        model,
+                        _redact_secrets(exc),
                     )
-                else:
-                    text = await self._call_groq(
-                        model=model,
-                        system=system,
-                        user=user,
-                        temperature=temperature,
-                        max_tokens=max_tokens,
-                    )
-                if text:
-                    return text, f"{provider}:{model}"
-            except Exception as exc:
-                last_err = exc
-                logger.warning(
-                    "generate_text failed on %s:%s (%s); trying fallback",
-                    provider,
-                    model,
-                    _redact_secrets(exc),
-                )
+            if round_idx == 0:
+                await asyncio.sleep(6.0)
 
         raise RuntimeError(f"All LLM providers failed for generate_text: {last_err}") from last_err
 

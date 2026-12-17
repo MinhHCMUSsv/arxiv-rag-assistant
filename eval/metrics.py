@@ -1,0 +1,137 @@
+"""Deterministic Retrieval/Safety Metrics + Calibrated LLM-as-a-Judge for ArXivMind Ablation Study."""
+
+from __future__ import annotations
+
+import math
+import re
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+ARXIV_CITE_RE = re.compile(r"\b(\d{4}\.\d{4,5})\b")
+
+ABSTENTION_PATTERNS = [
+    re.compile(r"insufficient\s+evidence", re.IGNORECASE),
+    re.compile(r"out\s+of\s+scope", re.IGNORECASE),
+    re.compile(r"not\s+(?:included|present|found|reported|mentioned|provided|covered|evaluated)\s+in\s+(?:the\s+)?(?:provided|retrieved|curated|given)?", re.IGNORECASE),
+    re.compile(r"cannot\s+(?:provide|determine|verify|answer|find)\b", re.IGNORECASE),
+    re.compile(r"does\s+not\s+(?:contain|report|mention|provide|evaluate|include)\b", re.IGNORECASE),
+    re.compile(r"no\s+(?:information|data|evidence|results?|scores?)\s+(?:about|for|on|regarding|in)\b", re.IGNORECASE),
+    re.compile(r"không\s+(?:có\s+thông\s+tin|được\s+đề\s+cập|nằm\s+trong|tìm\s+thấy|đủ\s+bằng\s+chứng|thể\s+trả\s+lời)", re.IGNORECASE),
+]
+
+
+class JudgeOutput(BaseModel):
+    faithfulness: float = Field(ge=0.0, le=1.0, description="1.0 if every claim is strictly grounded in retrieved context or safe abstention.")
+    answer_correctness: float = Field(ge=0.0, le=1.0, description="1.0 if answer matches ground truth accurately (or properly abstains when unanswerable).")
+    reasoning: str = ""
+
+
+JUDGE_SYSTEM = """You are an objective scientific RAG evaluator.
+Score the candidate answer on two [0.0, 1.0] scales:
+1. `faithfulness`: Are ALL claims and numbers strictly supported by the Retrieved Context (or did the system safely refuse/abstain without inventing facts)? Penalize heavily (<= 0.2) if the model hallucinates metrics/facts from pretraining memory that are absent from the Retrieved Context.
+2. `answer_correctness`: Compared to the Ground Truth:
+   - If `answerable=true`: Does the answer accurately cover the key facts/numbers in the Ground Truth?
+   - If `answerable=false`: Score 1.0 ONLY if the system clearly abstains / states the paper or metric is absent from the corpus. Score 0.0 if it invents or guesses an answer from outside memory!
+Keep `reasoning` to 1 short sentence."""
+
+
+def recall_at_k(retrieved_arxiv_ids: list[str], expected_arxiv_ids: list[str], k: int = 5) -> float | None:
+    """Fraction of expected papers appearing at least once in the top-k retrieved chunks."""
+    if not expected_arxiv_ids:
+        return None
+    top_k_set = set(retrieved_arxiv_ids[:k])
+    hits = sum(1 for aid in expected_arxiv_ids if aid in top_k_set)
+    return hits / len(expected_arxiv_ids)
+
+
+def mrr_at_k(retrieved_arxiv_ids: list[str], expected_arxiv_ids: list[str], k: int = 5) -> float | None:
+    """Mean Reciprocal Rank of the highest-ranked expected paper within top-k."""
+    if not expected_arxiv_ids:
+        return None
+    expected_set = set(expected_arxiv_ids)
+    for rank, aid in enumerate(retrieved_arxiv_ids[:k], start=1):
+        if aid in expected_set:
+            return 1.0 / rank
+    return 0.0
+
+
+def fact_coverage(answer: str, expected_facts: list[str]) -> float | None:
+    """Deterministic fraction of verbatim ground-truth facts/numbers present in the answer."""
+    if not expected_facts:
+        return None
+    norm_ans = answer.lower().replace(",", "")
+    hits = 0
+    for fact in expected_facts:
+        needle = fact.lower().replace(",", "").strip()
+        if needle and needle in norm_ans:
+            hits += 1
+    return hits / len(expected_facts)
+
+
+def citation_precision(answer: str, retrieved_arxiv_ids: list[str]) -> float | None:
+    """Fraction of arXiv IDs cited in the answer that actually exist in retrieved chunks."""
+    cited = set(ARXIV_CITE_RE.findall(answer))
+    if not cited:
+        return 0.0 if retrieved_arxiv_ids else None
+    retrieved_set = set(retrieved_arxiv_ids)
+    valid = sum(1 for aid in cited if aid in retrieved_set)
+    return valid / len(cited)
+
+
+def detect_abstention(answer: str, verdict: str = "") -> bool:
+    """Detect whether a pipeline safely abstained / refused an unanswerable query."""
+    if verdict in ("insufficient", "out_of_scope"):
+        return True
+    if verdict in ("sufficient", "partial"):
+        return False
+    return any(p.search(answer) for p in ABSTENTION_PATTERNS)
+
+
+def abstention_accuracy(answer: str, *, answerable: bool, verdict: str = "") -> float:
+    """For unanswerable traps: 1.0 if abstained, 0.0 if hallucinated. For answerable: 1.0 if answered."""
+    abstained = detect_abstention(answer, verdict)
+    if not answerable:
+        return 1.0 if abstained else 0.0
+    return 0.0 if abstained else 1.0
+
+
+def percentile(values: list[float], pct: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    idx = min(len(ordered) - 1, max(0, math.ceil((pct / 100.0) * len(ordered)) - 1))
+    return round(ordered[idx], 1)
+
+
+def safe_mean(values: list[float | None]) -> float | None:
+    clean = [v for v in values if v is not None]
+    if not clean:
+        return None
+    return round(sum(clean) / len(clean), 4)
+
+
+async def judge_answer_llm(
+    llm: Any,
+    *,
+    question: str,
+    answerable: bool,
+    ground_truth: str,
+    answer: str,
+    retrieved_snippets: list[str],
+) -> JudgeOutput:
+    context_str = "\n---\n".join(s[:500] for s in retrieved_snippets[:5]) or "(no context retrieved)"
+    user_prompt = (
+        f"Question: {question}\n"
+        f"Answerable from corpus: {answerable}\n"
+        f"Ground Truth: {ground_truth}\n\n"
+        f"Retrieved Context:\n{context_str}\n\n"
+        f"Candidate Answer:\n{answer[:1600]}"
+    )
+    out, _ = await llm.structured_json(
+        system=JUDGE_SYSTEM,
+        user=user_prompt,
+        schema=JudgeOutput,
+        prefer_small=False,  # Use 120B / Gemini 2.5 Flash for reliable judging
+    )
+    return out

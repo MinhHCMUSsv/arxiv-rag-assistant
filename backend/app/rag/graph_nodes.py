@@ -38,13 +38,13 @@ Rules:
 4. `prefer_tables`: set true if the question asks for exact benchmark numbers, scores, comparisons, or metrics.
 5. `sub_queries`: 1 to 3 concise English search queries optimized for Hybrid (BM25 + Dense) retrieval on English arXiv papers (even if the user wrote in Vietnamese, translate search sub-queries to precise English technical terms!)."""
 
-GRADER_SYSTEM = """You are a calibrated scientific Evidence Grader for Corrective RAG.
-Evaluate whether the retrieved arXiv chunks contain grounded evidence to answer the user's question WITHOUT relying on outside pretraining knowledge.
+GRADER_SYSTEM = """You are a calibrated scientific Evidence Grader for Corrective RAG over a 45-paper arXiv corpus.
+Evaluate whether the retrieved arXiv chunks contain grounded evidence to answer the user's question WITHOUT outside pretraining knowledge.
 
 Decision Rules:
-- `sufficient`: The chunks clearly cover the target paper(s), method(s), or benchmark metric(s) asked by the user.
-- `partial`: The chunks are on-topic for the requested corpus paper(s) and answer part of the question (e.g., mechanism/methodology or one of the metrics is present, even if a minor sub-detail is missing). Returning `partial` lets the synthesizer answer strictly what is grounded and explicitly note any gap.
-- `insufficient`: Use ONLY when the core target paper, model, or topic asked by the user is COMPLETELY ABSENT or unrelated to the retrieved chunks (e.g., asking about an out-of-corpus paper like DeepSeek-R1, Mamba-2, or an unrelated benchmark not found anywhere in the chunks). When returning `insufficient`, propose a focused English `refined_query`.
+- `sufficient`: The retrieved chunks directly cover the target paper(s), method(s), or benchmark table/numbers requested by the user.
+- `partial`: The retrieved chunks are clearly from the requested corpus paper(s) and address the core topic/method/comparison, even if some sub-detail or one secondary column is absent. Return `partial` so the grounded synthesizer answers strictly what IS present and notes any gap.
+- `insufficient`: Use when the SPECIFIC target paper, model, or benchmark asked by the user is NOT present in the retrieved chunks (e.g., asking about an out-of-corpus paper like DeepSeek-R1/Mamba-2/Search-R1, OR asking for a benchmark/language/hardware like VMLU, SQuAD 2.0, Rust, Android, or H200 GPU that the paper never evaluated). Do NOT return `partial` for an unreported benchmark or missing paper!
 - Keep `reasoning` concise (1 sentence)."""
 
 SYNTHESIS_SYSTEM = """You are ArXivMind, a rigorous scientific research assistant.
@@ -54,7 +54,18 @@ Strict Rules:
 1. GROUNDING ONLY: Never use outside pretraining knowledge to fill in missing metrics, papers, or claims. If a requested number or paper is absent from the evidence, explicitly state that it is not reported in the retrieved corpus excerpts.
 2. INLINE CITATIONS: Cite every factual claim and table number inline using exact format `[arXiv:XXXX.XXXXX, Sec. <section>, p.<page>]` (matching the Evidence Block headers).
 3. STRUCTURED OUTPUT: When comparing 2+ papers or reporting benchmark scores, present a clean Markdown comparison table followed by concise key takeaways.
-4. LANGUAGE: Respond in the SAME language as the user's question (Vietnamese if asked in Vietnamese, English if asked in English), while keeping technical terms, paper names, and arXiv citations accurate."""
+4. Preserve exact benchmark names, method names, and numeric values verbatim from the Evidence Blocks."""
+
+VIETNAMESE_DIACRITICS_RE = (
+    "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ"
+    "ÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ"
+)
+
+
+def detect_response_language_directive(query: str) -> str:
+    if any(ch in VIETNAMESE_DIACRITICS_RE for ch in query):
+        return "Respond in Vietnamese, while keeping English technical terms, algorithm names, dataset names, numbers, and [arXiv:ID] citations verbatim."
+    return "Respond strictly in English."
 
 
 def _compact_table_for_grader(table_md: str, query: str, max_chars: int = 2200) -> str:
@@ -127,7 +138,8 @@ def build_synthesis_prompt(query: str, chunks: list[dict[str, Any]]) -> str:
             header += f"\nCaption: {caption}"
         blocks.append(f"{header}\n{body}")
     joined = "\n\n---\n\n".join(blocks)
-    return f"Evidence Blocks:\n\n{joined}\n\nUser Question: {query}"
+    lang_rule = detect_response_language_directive(query)
+    return f"Evidence Blocks:\n\n{joined}\n\nUser Question: {query}\n\nLanguage Requirement: {lang_rule}"
 
 
 class RAGGraphNodes:
@@ -390,8 +402,9 @@ class RAGGraphNodes:
         candidates = sorted(merged.values(), key=lambda x: x.get("score", 0.0), reverse=True)[:25]
         top_n = 8 if route == "cross_paper" else 6
         rerank_pool = min(len(candidates), 12 if (route == "cross_paper" or prefer_tables) else top_n)
+        rerank_query = " ; ".join(sub_queries) if sub_queries else standalone
         reranked, used_reranker = await self.reranker.rerank(
-            query=standalone,
+            query=rerank_query,
             chunks=candidates,
             top_n=rerank_pool,
         )
@@ -502,11 +515,12 @@ class RAGGraphNodes:
                 f"[{i}] {c.get('short_name')} (arXiv:{c.get('arxiv_id')}, {c.get('section')}, {ctype}{caption}):\n{body}"
             )
         compact_evidence = "\n\n---\n\n".join(snippet_lines)
+        use_small_grader = not (bool(state.get("prefer_tables")) or state.get("route") == "cross_paper")
         grade, used_model = await self.llm.structured_json(
             system=GRADER_SYSTEM,
             user=f"User Question: {query}\n\nRetrieved Evidence Snippets:\n{compact_evidence}",
             schema=EvidenceGradeOutput,
-            prefer_small=True,  # Ultra-fast openai/gpt-oss-20b (~600ms)
+            prefer_small=use_small_grader,  # Use 120B for complex table/cross-paper grading; 20B for fast checks
         )
 
         # Allow partial evidence to proceed on final pass; trigger retry/abstain on insufficient

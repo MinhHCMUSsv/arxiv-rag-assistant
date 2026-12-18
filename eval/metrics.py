@@ -56,6 +56,44 @@ def mrr_at_k(retrieved_arxiv_ids: list[str], expected_arxiv_ids: list[str], k: i
     return 0.0
 
 
+def evidence_hit_at_k(
+    retrieved_chunks: list[dict[str, Any]],
+    expected_arxiv_ids: list[str],
+    expected_facts: list[str],
+    k: int = 5,
+) -> float | None:
+    """Chunk-level Evidence Hit@k: fraction of expected ground-truth facts present in top-k chunks of expected papers."""
+    if not expected_arxiv_ids or not expected_facts:
+        return None
+    expected_set = set(expected_arxiv_ids)
+    relevant_text = "\n".join(
+        str(c.get("raw_text") or c.get("snippet") or "")
+        for c in retrieved_chunks[:k]
+        if str(c.get("arxiv_id", "")) in expected_set
+    ).lower().replace(",", "")
+    if not relevant_text:
+        return 0.0
+    hits = sum(1 for f in expected_facts if f.lower().replace(",", "").strip() in relevant_text)
+    return hits / len(expected_facts)
+
+
+def table_chunk_hit_at_k(
+    retrieved_chunks: list[dict[str, Any]],
+    expected_arxiv_ids: list[str],
+    *,
+    requires_table: bool,
+    k: int = 5,
+) -> float | None:
+    """For table-QA queries: 1.0 if at least one intact `chunk_type=='table'` from an expected paper is in top-k."""
+    if not requires_table or not expected_arxiv_ids:
+        return None
+    expected_set = set(expected_arxiv_ids)
+    for c in retrieved_chunks[:k]:
+        if str(c.get("arxiv_id", "")) in expected_set and c.get("chunk_type") == "table":
+            return 1.0
+    return 0.0
+
+
 def fact_coverage(answer: str, expected_facts: list[str]) -> float | None:
     """Deterministic fraction of verbatim ground-truth facts/numbers present in the answer."""
     if not expected_facts:
@@ -118,15 +156,21 @@ async def judge_answer_llm(
     answerable: bool,
     ground_truth: str,
     answer: str,
-    retrieved_snippets: list[str],
+    retrieved_chunks: list[dict[str, Any]],
 ) -> JudgeOutput:
-    context_str = "\n---\n".join(s[:500] for s in retrieved_snippets[:5]) or "(no context retrieved)"
+    parts: list[str] = []
+    for ch in retrieved_chunks[:6]:
+        ctype = ch.get("chunk_type", "text")
+        cap = 1800 if ctype == "table" else 800
+        body = str(ch.get("raw_text") or ch.get("snippet") or "")[:cap]
+        parts.append(f"[arXiv:{ch.get('arxiv_id', '?')} | {ctype} | p.{ch.get('page_start', '?')}]\n{body}")
+    context_str = "\n---\n".join(parts) or "(no context retrieved)"
     user_prompt = (
         f"Question: {question}\n"
         f"Answerable from corpus: {answerable}\n"
         f"Ground Truth: {ground_truth}\n\n"
         f"Retrieved Context:\n{context_str}\n\n"
-        f"Candidate Answer:\n{answer[:1600]}"
+        f"Candidate Answer:\n{answer[:1800]}"
     )
     out, _ = await llm.structured_json(
         system=JUDGE_SYSTEM,

@@ -38,16 +38,16 @@ flowchart LR
 
 ## 4-Stage Ablation Study (`eval/results/ablation_results.json`)
 
-Evaluated on **20 stratified questions** (5 Single-Paper, 5 Table/Numeric, 5 Cross-Paper, 5 Unanswerable Traps) from our 80-question document-grounded benchmark (`eval/golden_dataset.jsonl`, human audit sheet in `eval/review_sheet.md`), logged to **Langfuse Cloud**:
+Evaluated on **20 stratified preview questions** (5/category; full 80-Q run pending human audit in `eval/review_sheet.md`), logged to **Langfuse Cloud**. Retrieval columns measure **paper-level** hits; `Fact Cov.` measures **verbatim ground-truth fact/numeric match** (chunk-level `Evidence Hit@5` & `Table-Chunk Hit@5` added for the full 80-Q Gold run):
 
-| Stage | Recall@5 | MRR@5 | Cross-Paper R@5 | Fact Coverage | Citation Prec. | Abstention Acc. |
+| Stage | Paper R@5 | Paper MRR@5 | Cross R@5 | Fact Cov. | Cite Prec. | Abstention *(n=5)* |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Stage 1**: Naive Baseline (`pypdf` + Dense) | 87.8% | 86.9% | 63.3% | 44.0% | 73.3% | 20.0% |
 | **Stage 2**: + Docling & Contextual (Dense only) | 87.8% | 93.3% | 63.3% | 64.0% | 66.7% | 20.0% |
 | **Stage 3**: + Hybrid Search (BM25 RRF) | 87.8% | 91.7% | 63.3% | 62.9% | 53.3% | 60.0% |
 | **Stage 4**: **Full ArXivMind (Rerank + LangGraph CRAG)** | **97.8%** | **100.0%** | **93.3%** | **73.8%** | **100.0%** | **100.0%** |
 
-> Key takeaways: **Docling + Contextual** boosted deterministic fact/table coverage by **+20.0%**; **LangGraph Cross-Paper Fan-Out + Jina Reranker v2 + Evidence Grader** lifted Cross-Paper Recall@5 by **+30.0%**, Citation Precision to **100%**, and Unanswerable Abstention from **20% → 100%** (while maintaining 93.3% answerable completion).
+> Objective takeaways & known room for improvement: **Docling + Contextual** boosted verbatim fact/table coverage by **+20.0%**, and **LangGraph CRAG** lifted Cross-Paper Paper-R@5 by **+30.0%** and Abstention on the 5 preview traps (`20% → 100%`). Remaining gaps to optimize on the full 80-Q audit: `Fact Coverage` still has ~26% headroom on multi-page tables, and LLM-Judge `Answer Correctness` (`56.5%`) / `p95 Latency` reflect free-tier fallback variance.
 
 ---
 

@@ -9,10 +9,12 @@ from eval.metrics import (
     abstention_accuracy,
     citation_precision,
     detect_abstention,
+    evidence_hit_at_k,
     fact_coverage,
     mrr_at_k,
     percentile,
     recall_at_k,
+    table_chunk_hit_at_k,
 )
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -78,3 +80,13 @@ def test_deterministic_retrieval_and_safety_metrics() -> None:
     assert abstention_accuracy("Self-RAG uses reflection tokens.", answerable=True, verdict="sufficient") == 1.0
 
     assert percentile([100.0, 200.0, 300.0, 400.0, 500.0], 95) == 500.0
+
+    chunks = [
+        {"arxiv_id": "2310.11511", "chunk_type": "text", "raw_text": "Intro about Self-RAG."},
+        {"arxiv_id": "2310.11511", "chunk_type": "table", "raw_text": "| SELF-RAG 13B | 55.8 | 69.3 |"},
+    ]
+    assert evidence_hit_at_k(chunks, ["2310.11511"], ["55.8", "69.3", "74.5"], k=5) == 2 / 3
+    assert evidence_hit_at_k(chunks, ["2408.09869"], ["1.34"], k=5) == 0.0
+    assert table_chunk_hit_at_k(chunks, ["2310.11511"], requires_table=True, k=5) == 1.0
+    assert table_chunk_hit_at_k(chunks[:1], ["2310.11511"], requires_table=True, k=5) == 0.0
+    assert table_chunk_hit_at_k(chunks, ["2310.11511"], requires_table=False, k=5) is None

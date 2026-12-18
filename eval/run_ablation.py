@@ -35,12 +35,14 @@ from eval.metrics import (  # noqa: E402
     abstention_accuracy,
     citation_precision,
     detect_abstention,
+    evidence_hit_at_k,
     fact_coverage,
     judge_answer_llm,
     mrr_at_k,
     percentile,
     recall_at_k,
     safe_mean,
+    table_chunk_hit_at_k,
 )
 
 DATASET_PATH = ROOT_DIR / "eval" / "golden_dataset.jsonl"
@@ -138,15 +140,15 @@ async def run_single_item(
     if stage_num == 1:
         res = await container.naive_rag.run(q, top_k=5)
         answer = res.answer
+        retrieved_chunks = [c.model_dump() for c in res.citations]
         retrieved_ids = [c.arxiv_id for c in res.citations]
-        snippets = [c.snippet for c in res.citations]
         latency_ms = res.total_latency_ms
     elif stage_num == 2:
         q_vec = await container.embeddings.embed_query_dense(q)
         chunks = await container.vector_store.search_advanced_dense_only(q_vec, limit=5)
         answer = await _single_llm_generate(container, q, chunks)
+        retrieved_chunks = chunks
         retrieved_ids = [str(c.get("arxiv_id", "")) for c in chunks]
-        snippets = [str(c.get("raw_text", "")) for c in chunks]
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
     elif stage_num == 3:
         dense, sp_idx, sp_val = await container.embeddings.embed_query_hybrid(q)
@@ -157,14 +159,14 @@ async def run_single_item(
             limit=5,
         )
         answer = await _single_llm_generate(container, q, chunks)
+        retrieved_chunks = chunks
         retrieved_ids = [str(c.get("arxiv_id", "")) for c in chunks]
-        snippets = [str(c.get("raw_text", "")) for c in chunks]
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
     elif stage_num == 4:
         res_adv = await container.advanced_rag.run(ChatRequest(query=q, use_cache=False))
         answer = res_adv.answer
+        retrieved_chunks = [c.model_dump() for c in res_adv.citations]
         retrieved_ids = [c.arxiv_id for c in res_adv.citations]
-        snippets = [c.snippet for c in res_adv.citations]
         latency_ms = res_adv.total_latency_ms
         verdict = res_adv.verdict
         route = res_adv.route
@@ -174,6 +176,13 @@ async def run_single_item(
     expected_ids = item["expected_arxiv_ids"]
     r5 = recall_at_k(retrieved_ids, expected_ids, k=5)
     mrr5 = mrr_at_k(retrieved_ids, expected_ids, k=5)
+    ev_hit5 = evidence_hit_at_k(retrieved_chunks, expected_ids, item["expected_facts"], k=5)
+    tbl_hit5 = table_chunk_hit_at_k(
+        retrieved_chunks,
+        expected_ids,
+        requires_table=bool(item["requires_table"]),
+        k=5,
+    )
     fc = fact_coverage(answer, item["expected_facts"]) if item["answerable"] else None
     cp = citation_precision(answer, retrieved_ids) if item["answerable"] else None
     abstained = detect_abstention(answer, verdict)
@@ -190,7 +199,7 @@ async def run_single_item(
                 answerable=item["answerable"],
                 ground_truth=item["ground_truth"],
                 answer=answer,
-                retrieved_snippets=snippets,
+                retrieved_chunks=retrieved_chunks,
             )
             faithfulness = round(j.faithfulness, 4)
             correctness = round(j.answer_correctness, 4)
@@ -213,6 +222,8 @@ async def run_single_item(
         "expected_ids": expected_ids,
         "recall_at_5": r5,
         "mrr_at_5": mrr5,
+        "evidence_hit_at_5": ev_hit5,
+        "table_chunk_hit_at_5": tbl_hit5,
         "fact_coverage": fc,
         "citation_precision": cp,
         "abstention_accuracy": abs_acc,
@@ -249,8 +260,11 @@ def aggregate_results(
             {
                 **STAGE_META[snum],
                 "evaluated_items": len(s_recs),
+                "paper_recall_at_5": safe_mean([r["recall_at_5"] for r in ans_recs]),
                 "recall_at_5": safe_mean([r["recall_at_5"] for r in ans_recs]),
                 "mrr_at_5": safe_mean([r["mrr_at_5"] for r in ans_recs]),
+                "evidence_hit_at_5": safe_mean([r.get("evidence_hit_at_5") for r in ans_recs]),
+                "table_chunk_hit_at_5": safe_mean([r.get("table_chunk_hit_at_5") for r in table_recs]),
                 "table_recall_at_5": safe_mean([r["recall_at_5"] for r in table_recs]),
                 "cross_paper_recall_at_5": safe_mean([r["recall_at_5"] for r in cross_recs]),
                 "fact_coverage": safe_mean([r["fact_coverage"] for r in ans_recs]),

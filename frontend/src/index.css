@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Inter", -apple-system, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.43;
+    color: #393c41;
+    background-color: #ffffff;
+    letter-spacing: normal;
+  }
+
+  h1, h2, h3, h4 {
+    color: #171a20;
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+
+  * {
+    box-shadow: none !important;
+  }
+}
+
+/* Tesla-inspired precision interactive utilities */
+.btn-primary {
+  background-color: #3e6ae1;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 4px;
+  min-height: 40px;
+  border: 2px solid transparent;
+  transition: background-color 0.33s cubic-bezier(0.5, 0, 0, 0.75),
+    border-color 0.33s cubic-bezier(0.5, 0, 0, 0.75),
+    color 0.33s cubic-bezier(0.5, 0, 0, 0.75);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #3457b1;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background-color: #f4f4f4;
+  color: #171a20;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 4px;
+  min-height: 40px;
+  border: 1px solid transparent;
+  transition: background-color 0.33s cubic-bezier(0.5, 0, 0, 0.75),
+    color 0.33s cubic-bezier(0.5, 0, 0, 0.75);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #e8e8e8;
+}
+
+.nav-btn {
+  color: #171a20;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 4px;
+  padding: 6px 16px;
+  min-height: 32px;
+  transition: background-color 0.33s cubic-bezier(0.5, 0, 0, 0.75),
+    color 0.33s cubic-bezier(0.5, 0, 0, 0.75);
+}
+
+.nav-btn:hover {
+  background-color: #f4f4f4;
+}
+
+.nav-btn-active {
+  background-color: #f4f4f4;
+  color: #171a20;
+}
+
+.frosted-nav {
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Clean Markdown tables with weight 400-500 discipline */
+.markdown-body p {
+  margin-bottom: 0.75rem;
+  line-height: 1.55;
+  font-weight: 400;
+  color: #393c41;
+}
+
+.markdown-body p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  color: #171a20;
+  font-weight: 500;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.markdown-body h2 {
+  font-size: 17px;
+}
+
+.markdown-body h3 {
+  font-size: 15px;
+}
+
+.markdown-body strong {
+  font-weight: 500;
+  color: #171a20;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.5rem 0 0.75rem 1.25rem;
+  color: #393c41;
+}
+
+.markdown-body ul {
+  list-style-type: disc;
+}
+
+.markdown-body ol {
+  list-style-type: decimal;
+}
+
+.markdown-body li {
+  margin-bottom: 0.3rem;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85rem 0;
+  font-size: 13px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.markdown-body thead th {
+  background-color: #f4f4f4;
+  color: #171a20;
+  font-weight: 500;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #d0d1d2;
+}
+
+.markdown-body tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #eeeeee;
+  color: #393c41;
+  vertical-align: top;
+}
+
+.markdown-body code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12.5px;
+  background-color: #f4f4f4;
+  color: #171a20;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.markdown-body pre {
+  background-color: #f4f4f4;
+  padding: 12px;
+  border-radius: 4px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.markdown-body pre code {
+  padding: 0;
+  background: transparent;
+}

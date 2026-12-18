@@ -63,7 +63,7 @@ Evaluated on **20 stratified preview questions** (5/category; full 80-Q run pend
 | **Phase 1** | Repo setup, 45-paper manifest, arXiv downloader, Docling & Naive chunkers, Qdrant ingest | Completed |
 | **Phase 2** | FastAPI backend, Qdrant Hybrid + Jina Rerank, 2-Tier Cache, LangGraph CRAG, SSE, Langfuse v5 | Completed |
 | **Phase 3** | 80-question benchmark + human review sheet, deterministic metrics, 4-stage Ablation Study | Completed |
-| **Phase 4** | React UI (Chat + Clickable Citations + Live Trace, Naive vs Advanced Compare, Benchmark Tab) | Pending |
+| **Phase 4** | React UI (Chat + Clickable Citations + Live Trace, Naive vs Advanced Compare, Benchmark Tab) | Completed |
 | **Phase 5** | CI/CD (GitHub Actions + Keepalive), Docker deploy (Vercel + HF Spaces), final 80-Q Gold eval | Pending |
 
 ---
@@ -77,6 +77,9 @@ python -m venv backend\.venv
 .\backend\.venv\Scripts\ruff.exe check .
 .\backend\.venv\Scripts\python.exe -m pytest -v
 .\backend\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8000
+
+# Frontend (separate terminal)
+cd frontend; npm install; npm run dev
 ```
 
-**Author:** Tang Nhat Minh — AI Engineer (NLP & LLM Systems) · [GitHub](https://github.com/MinhHCMUSsv)
+**Author:** Tang Nhat Minh — AI Engineer (NLP & LLM Systems) · [GitHub](https://github.com/MinhHCMUSsv) · UI design system adapted from [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (MIT)

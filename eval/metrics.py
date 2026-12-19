@@ -56,6 +56,57 @@ def mrr_at_k(retrieved_arxiv_ids: list[str], expected_arxiv_ids: list[str], k: i
     return 0.0
 
 
+THOUSANDS_SEP_RE = re.compile(r"(?<!\.)\b([1-9]\d{0,2})[,.](\d{3})(?!\d)")
+PURE_NUM_RE = re.compile(r"^(\d+)(?:\.(\d+))?(%?)$")
+
+
+def _normalize_numeric_text(text: str) -> str:
+    """Lowercase and normalize thousands separators (both '4,409' and Vietnamese '4.409' -> '4409')."""
+    lowered = text.lower()
+    # Repeat once to handle multi-group numbers like 1,000,000
+    prev = ""
+    while prev != lowered:
+        prev = lowered
+        lowered = THOUSANDS_SEP_RE.sub(r"\1\2", lowered)
+    return lowered
+
+
+def _fact_matches_text(fact: str, norm_text: str) -> bool:
+    """Boundary-aware deterministic fact matching avoiding false positives (e.g., '0%' in '50%', '24' in '1024', 'end' in 'depend')."""
+    needle = _normalize_numeric_text(fact).strip()
+    if not needle:
+        return False
+
+    # 1. Pure numeric (optional decimals / trailing %): enforce digit boundaries & flexible trailing zeros
+    m = PURE_NUM_RE.match(needle)
+    if m:
+        int_part, dec_part, pct = m.groups()
+        if dec_part is not None:
+            trimmed_dec = dec_part.rstrip("0")
+            if trimmed_dec:
+                num_pat = rf"{re.escape(int_part)}\.{re.escape(trimmed_dec)}0*"
+                tail_guard = r"(?!\d)"
+            else:
+                num_pat = rf"{re.escape(int_part)}(?:\.0+)?"
+                tail_guard = r"(?!\d)(?!\.\d)"
+        else:
+            num_pat = rf"{re.escape(int_part)}(?:\.0+)?"
+            tail_guard = r"(?!\d)(?!\.\d)"
+        pct_pat = r"\s*%" if pct else r""
+        # Guard against matching inside a larger number (e.g., '24' in '1024', '0%' in '50%', '18' in '18.5')
+        pattern = rf"(?<![\d.]){num_pat}{pct_pat}{tail_guard}"
+        return re.search(pattern, norm_text) is not None
+
+    # 2. Very short alphabetic tokens (<=3 chars like 'end', 'SOP', 'ACI', 'GMM'): enforce word boundaries (allow plural 's')
+    if len(needle) <= 3 and needle.isalpha():
+        return re.search(rf"\b{re.escape(needle)}s?\b", norm_text) is not None
+
+    # 3. Standard phrases / stems / alphanumeric tokens (e.g., '559m', 'lint', 'summar', 'inner product')
+    if needle[0].isdigit():
+        return re.search(rf"(?<![\d.]){re.escape(needle)}", norm_text) is not None
+    return needle in norm_text
+
+
 def evidence_hit_at_k(
     retrieved_chunks: list[dict[str, Any]],
     expected_arxiv_ids: list[str],
@@ -66,14 +117,16 @@ def evidence_hit_at_k(
     if not expected_arxiv_ids or not expected_facts:
         return None
     expected_set = set(expected_arxiv_ids)
-    relevant_text = "\n".join(
-        str(c.get("raw_text") or c.get("snippet") or "")
-        for c in retrieved_chunks[:k]
-        if str(c.get("arxiv_id", "")) in expected_set
-    ).lower().replace(",", "")
+    relevant_text = _normalize_numeric_text(
+        "\n".join(
+            str(c.get("raw_text") or c.get("snippet") or "")
+            for c in retrieved_chunks[:k]
+            if str(c.get("arxiv_id", "")) in expected_set
+        )
+    )
     if not relevant_text:
         return 0.0
-    hits = sum(1 for f in expected_facts if f.lower().replace(",", "").strip() in relevant_text)
+    hits = sum(1 for f in expected_facts if _fact_matches_text(f, relevant_text))
     return hits / len(expected_facts)
 
 
@@ -95,15 +148,11 @@ def table_chunk_hit_at_k(
 
 
 def fact_coverage(answer: str, expected_facts: list[str]) -> float | None:
-    """Deterministic fraction of verbatim ground-truth facts/numbers present in the answer."""
+    """Deterministic fraction of ground-truth facts/numbers present in the answer (boundary-aware)."""
     if not expected_facts:
         return None
-    norm_ans = answer.lower().replace(",", "")
-    hits = 0
-    for fact in expected_facts:
-        needle = fact.lower().replace(",", "").strip()
-        if needle and needle in norm_ans:
-            hits += 1
+    norm_ans = _normalize_numeric_text(answer)
+    hits = sum(1 for fact in expected_facts if _fact_matches_text(fact, norm_ans))
     return hits / len(expected_facts)
 
 

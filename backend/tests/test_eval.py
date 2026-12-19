@@ -90,3 +90,23 @@ def test_deterministic_retrieval_and_safety_metrics() -> None:
     assert table_chunk_hit_at_k(chunks, ["2310.11511"], requires_table=True, k=5) == 1.0
     assert table_chunk_hit_at_k(chunks[:1], ["2310.11511"], requires_table=True, k=5) == 0.0
     assert table_chunk_hit_at_k(chunks, ["2310.11511"], requires_table=False, k=5) is None
+
+
+def test_boundary_aware_fact_matching_and_gt_self_consistency() -> None:
+    # Prevent false positives from short numeric / alphabetic tokens
+    assert fact_coverage("Hallucination rate is 50% and 10%.", ["0%"]) == 0.0
+    assert fact_coverage("Hallucination rate is 0% vs 56%.", ["0%", "56%"]) == 1.0
+    assert fact_coverage("Max dim is 1024.", ["24"]) == 0.0
+    assert fact_coverage("Max dim is 1024 with 24 layers.", ["1024", "24"]) == 1.0
+    assert fact_coverage("Score is 18.5%.", ["18.0"]) == 0.0
+    assert fact_coverage("Score is 18% (18.00%).", ["18.0"]) == 1.0
+    assert fact_coverage("Bộ dữ liệu gồm 4.409 câu hỏi.", ["4,409"]) == 1.0
+    assert fact_coverage("Results depend on context extension.", ["end"]) == 0.0
+    assert fact_coverage("Information at the beginning or end.", ["beginning", "end"]) == 1.0
+
+    # Every answerable benchmark item's own ground_truth must score 1.0 on its expected_facts
+    items = [json.loads(line) for line in DATASET_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
+    for it in items:
+        if it["answerable"]:
+            score = fact_coverage(it["ground_truth"], it["expected_facts"])
+            assert score == 1.0, f"{it['id']} ground_truth failed its own expected_facts (score={score})"

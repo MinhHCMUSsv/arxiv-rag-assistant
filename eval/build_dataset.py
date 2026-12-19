@@ -56,7 +56,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "vi",
         "question": "RAPTOR xây dựng cây tóm tắt phân cấp bằng thuật toán gom cụm và giảm chiều nào?",
         "expected_arxiv_ids": ["2401.18059"],
-        "expected_facts": ["UMAP", "GMM", "Gaussian Mixture"],
+        "expected_facts": ["UMAP", "GMM"],
         "ground_truth": "RAPTOR sử dụng UMAP để giảm chiều vector embedding kết hợp Gaussian Mixture Models (GMM) (soft clustering) để gom cụm các đoạn văn bản và tóm tắt đệ quy thành cây phân cấp.",
         "requires_table": False,
         "answerable": True,
@@ -68,7 +68,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "How does Microsoft's GraphRAG answer global sensemaking queries over an entire corpus?",
         "expected_arxiv_ids": ["2404.16130"],
-        "expected_facts": ["Leiden", "community", "summaries", "map"],
+        "expected_facts": ["Leiden", "community", "summar", "map-reduce"],
         "ground_truth": "GraphRAG extracts an entity knowledge graph, partitions it into hierarchical communities using the Leiden algorithm, pre-generates community summaries, and uses map-reduce synthesis over community summaries to answer global queries.",
         "requires_table": False,
         "answerable": True,
@@ -92,7 +92,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "vi",
         "question": "HippoRAG 2 bổ sung những cải tiến chính nào so với HippoRAG phiên bản đầu tiên?",
         "expected_arxiv_ids": ["2502.14802"],
-        "expected_facts": ["passage", "recognition memory", "Personalized PageRank"],
+        "expected_facts": ["passage", "recognition memory"],
         "ground_truth": "HippoRAG 2 bổ sung các nút đoạn văn (passage nodes) trực tiếp vào đồ thị tri thức (tạo sự kết hợp dense-sparse) cùng bước lọc bằng LLM (recognition memory) giúp cải thiện cả truy xuất thông tin đơn giản lẫn multi-hop.",
         "requires_table": False,
         "answerable": True,
@@ -116,11 +116,11 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "How does HyDE achieve zero-shot dense retrieval without relevance labels?",
         "expected_arxiv_ids": ["2212.10496"],
-        "expected_facts": ["hypothetical", "Contriever", "average"],
-        "ground_truth": "HyDE prompts an instruction-following LLM to generate hypothetical documents answering the query, encodes them with an unsupervised contrastive encoder (such as Contriever), averages the embeddings, and searches the corpus.",
+        "expected_facts": ["hypothetical", "Contriever", "inner product"],
+        "ground_truth": "HyDE prompts an instruction-following LLM to generate hypothetical documents answering the query, encodes them with an unsupervised contrastive encoder (such as Contriever) to estimate the expectation vector, and retrieves real corpus documents via inner product similarity.",
         "requires_table": False,
         "answerable": True,
-        "source_quote": "arXiv:2212.10496 Sec. 2-3: Hypothetical document generation + unsupervised dense encoder (Contriever) embedding averaging.",
+        "source_quote": "arXiv:2212.10496 Sec. 1 & 3.2: Hypothetical document generation + unsupervised contrastive encoder (Contriever) + expectation vector + inner product similarity.",
     },
     {
         "id": "SP-09",
@@ -128,7 +128,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "How does FLARE decide when to trigger active retrieval during generation?",
         "expected_arxiv_ids": ["2305.06983"],
-        "expected_facts": ["probability", "threshold", "next sentence"],
+        "expected_facts": ["probability", "threshold", "sentence"],
         "ground_truth": "FLARE iteratively predicts a temporary upcoming sentence and checks token generation probabilities; if any token probability falls below a threshold, it uses the sentence (or masked/question form) as a query to retrieve and regenerate.",
         "requires_table": False,
         "answerable": True,
@@ -164,7 +164,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "What are the three retrieval functionalities unified by BGE M3-Embedding?",
         "expected_arxiv_ids": ["2402.03216"],
-        "expected_facts": ["dense", "lexical", "multi-vector"],
+        "expected_facts": ["dense", "sparse", "multi-vector"],
         "ground_truth": "M3-Embedding unifies dense retrieval, sparse lexical retrieval, and multi-vector (ColBERT-style) retrieval in a single multilingual model trained with self-knowledge distillation.",
         "requires_table": False,
         "answerable": True,
@@ -176,7 +176,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "vi",
         "question": "Reflexion sử dụng cơ chế học tăng cường bằng ngôn ngữ (verbal reinforcement learning) gồm những thành phần nào?",
         "expected_arxiv_ids": ["2303.11366"],
-        "expected_facts": ["Actor", "Evaluator", "Self-Reflection", "memory"],
+        "expected_facts": ["Actor", "Evaluator", "Self-Reflection"],
         "ground_truth": "Reflexion gồm 3 mô-đun: Actor (sinh hành động/text), Evaluator (chấm điểm kết quả) và Self-Reflection (sinh nhận xét bằng ngôn ngữ lưu vào bộ nhớ ngắn hạn/dài hạn để cải thiện ở lượt thử tiếp theo mà không cập nhật trọng số).",
         "requires_table": False,
         "answerable": True,
@@ -188,7 +188,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "How does MetaGPT prevent cascading hallucinations in multi-agent software development?",
         "expected_arxiv_ids": ["2308.00352"],
-        "expected_facts": ["SOP", "Standard Operating Procedures", "structured"],
+        "expected_facts": ["SOP", "Operating Procedures", "structured"],
         "ground_truth": "MetaGPT encodes human Standard Operating Procedures (SOPs) into role-specialized agents that communicate through structured intermediate artifacts (PRDs, design docs, interfaces) via a shared message pool rather than unconstrained free-form chat.",
         "requires_table": False,
         "answerable": True,
@@ -200,7 +200,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "What is the Agent-Computer Interface (ACI) concept introduced in SWE-agent?",
         "expected_arxiv_ids": ["2405.15793"],
-        "expected_facts": ["ACI", "file viewer", "linter", "search"],
+        "expected_facts": ["ACI", "file viewer", "lint", "search"],
         "ground_truth": "SWE-agent introduces custom LM-friendly Agent-Computer Interface (ACI) commands—including a windowed file viewer, structured search, and edit commands with built-in syntax linting—that significantly outperform raw Linux shell access.",
         "requires_table": False,
         "answerable": True,
@@ -212,7 +212,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "What U-shaped accuracy pattern does the Lost in the Middle paper observe in long-context language models?",
         "expected_arxiv_ids": ["2307.03172"],
-        "expected_facts": ["beginning", "end", "middle", "U-shaped"],
+        "expected_facts": ["beginning", "end", "middle"],
         "ground_truth": "Performance is highest when relevant information appears at the beginning or end of the input context, and degrades substantially when models must access relevant information placed in the middle of long contexts.",
         "requires_table": False,
         "answerable": True,
@@ -234,10 +234,10 @@ ITEMS: list[dict[str, Any]] = [
         "id": "SP-18",
         "category": "single_paper_method",
         "language": "vi",
-        "question": "Docling sử dụng hai mô hình AI cốt lõi nào để phân tích bố cục trang và cấu trúc bảng biểu?",
+        "question": "Docling sử dụng hai mô hình AI cốt lõi nào (gắn với kiến trúc/tập dữ liệu nào) để phân tích bố cục trang và cấu trúc bảng biểu?",
         "expected_arxiv_ids": ["2408.09869"],
         "expected_facts": ["DocLayNet", "TableFormer"],
-        "ground_truth": "Docling kết hợp mô hình phân tích bố cục (layout analysis) huấn luyện trên tập DocLayNet và mô hình TableFormer để khôi phục cấu trúc hàng/cột của bảng biểu.",
+        "ground_truth": "Docling kết hợp mô hình phân tích bố cục (layout analysis, kiến trúc RT-DETR huấn luyện trên tập DocLayNet) và mô hình TableFormer để khôi phục cấu trúc hàng/cột của bảng biểu.",
         "requires_table": False,
         "answerable": True,
         "source_quote": "arXiv:2408.09869 Sec. 3 & Appendix Table 2: Layout model trained on DocLayNet + TableFormer for table structure.",
@@ -246,7 +246,7 @@ ITEMS: list[dict[str, Any]] = [
         "id": "SP-19",
         "category": "single_paper_method",
         "language": "en",
-        "question": "What markup format does SmolDocling introduce for compact full-page document conversion?",
+        "question": "What markup format does SmolDocling introduce for compact full-page document conversion, and what is SmolDocling's parameter size?",
         "expected_arxiv_ids": ["2503.11576"],
         "expected_facts": ["DocTags", "256M"],
         "ground_truth": "SmolDocling (256M parameters) introduces DocTags, a concise universal markup format capturing element tags, bounding-box locations, tables (OTSL), code, and equations in one unified representation.",
@@ -260,7 +260,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "How does RankGPT rerank a large candidate list exceeding the LLM context window?",
         "expected_arxiv_ids": ["2304.09542"],
-        "expected_facts": ["sliding window", "permutation", "listwise"],
+        "expected_facts": ["sliding", "window", "permutation"],
         "ground_truth": "RankGPT uses listwise permutation generation combined with a sliding-window strategy moving from bottom to top of the candidate list to iteratively bubble the most relevant passages to the top.",
         "requires_table": False,
         "answerable": True,
@@ -285,10 +285,10 @@ ITEMS: list[dict[str, Any]] = [
         "id": "TB-02",
         "category": "table_numeric",
         "language": "en",
-        "question": "In the Corrective RAG (CRAG) main results table, how do Self-CRAG and Self-RAG compare on PopQA accuracy and Bio FactScore?",
+        "question": "In the Corrective RAG (CRAG) main results table (under the SelfRAG-LLaMA2-7b backbone), how do Self-CRAG and Self-RAG compare on PopQA accuracy and Bio FactScore?",
         "expected_arxiv_ids": ["2401.15884"],
         "expected_facts": ["61.8", "54.9", "86.2", "81.2"],
-        "ground_truth": "Self-CRAG achieves 61.8 PopQA accuracy (vs 54.9 for Self-RAG) and 86.2 Bio FactScore (vs 81.2 for Self-RAG).",
+        "ground_truth": "Under the SelfRAG-LLaMA2-7b backbone, Self-CRAG achieves 61.8 PopQA accuracy (vs 54.9 for Self-RAG) and 86.2 Bio FactScore (vs 81.2 for Self-RAG).",
         "requires_table": True,
         "answerable": True,
         "source_quote": "arXiv:2401.15884 p.7 Table 1: Self-RAG 54.9 / 81.2 vs Self-CRAG 61.8 / 86.2.",
@@ -299,7 +299,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "In RAPTOR's UnifiedQA-3B experiment tables, what are the QuALITY accuracy and QASPER Answer F1 scores for SBERT with RAPTOR vs without RAPTOR?",
         "expected_arxiv_ids": ["2401.18059"],
-        "expected_facts": ["56.6%", "54.9%", "36.70%", "36.23%"],
+        "expected_facts": ["56.6", "54.9", "36.7", "36.23"],
         "ground_truth": "SBERT with RAPTOR achieves 56.6% accuracy on QuALITY (vs 54.9% without RAPTOR) and 36.70% Answer F1 on QASPER (vs 36.23% without RAPTOR).",
         "requires_table": True,
         "answerable": True,
@@ -407,7 +407,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "In SWE-agent's Table 1, what percentage of tasks does SWE-agent with GPT-4 Turbo resolve on full SWE-bench and SWE-bench Lite, and at what average dollar cost?",
         "expected_arxiv_ids": ["2405.15793"],
-        "expected_facts": ["12.47", "1.59", "18.00", "1.67"],
+        "expected_facts": ["12.47", "1.59", "18.0", "1.67"],
         "ground_truth": "SWE-agent with GPT-4 Turbo resolves 12.47% on full SWE-bench ($1.59 avg cost) and 18.00% on SWE-bench Lite ($1.67 avg cost).",
         "requires_table": True,
         "answerable": True,
@@ -443,7 +443,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "In Docling's runtime performance table on Apple M3 Max with 16 threads (225 pages, OCR disabled), what are the throughput (pages/s) and peak RAM of the native backend vs pypdfium backend?",
         "expected_arxiv_ids": ["2408.09869"],
-        "expected_facts": ["1.34", "6.20 GB", "2.45", "2.56 GB"],
+        "expected_facts": ["1.34", "6.2", "2.45", "2.56"],
         "ground_truth": "On Apple M3 Max (16 threads), Docling's native backend runs at 1.34 pages/s (167 s total, 6.20 GB peak RSS) while the pypdfium backend runs at 2.45 pages/s (92 s total, 2.56 GB peak RSS).",
         "requires_table": True,
         "answerable": True,
@@ -453,13 +453,13 @@ ITEMS: list[dict[str, Any]] = [
         "id": "TB-16",
         "category": "table_numeric",
         "language": "en",
-        "question": "In SmolDocling's evaluation table, what are SmolDocling (256M)'s Edit Distance, F1-score, Precision, and Recall compared to Nougat (350M)?",
+        "question": "In SmolDocling's Table 2 evaluation on the Equations recognition task (Im2Latex-230k), what are SmolDocling (256M)'s Edit Distance, F1-score, Precision, and Recall compared to Nougat (350M)?",
         "expected_arxiv_ids": ["2503.11576"],
         "expected_facts": ["0.11", "0.95", "0.96", "0.62", "0.60"],
-        "ground_truth": "SmolDocling (256M) achieves 0.11 Edit Distance, 0.95 F1-score, 0.96 Precision, and 0.95 Recall, far outperforming Nougat (350M) at 0.62 Edit Distance and 0.60 F1-score.",
+        "ground_truth": "On the Equations recognition task (Im2Latex-230k) in Table 2, SmolDocling (256M) achieves 0.11 Edit Distance, 0.95 F1-score, 0.96 Precision, and 0.95 Recall, far outperforming Nougat (350M) at 0.62 Edit Distance and 0.60 F1-score.",
         "requires_table": True,
         "answerable": True,
-        "source_quote": "arXiv:2503.11576 p.7 Table 2: SmolDocling 256M (0.11 / 0.95 / 0.96 / 0.95) vs Nougat 350M (0.62 / 0.60 / 0.60 / 0.53).",
+        "source_quote": "arXiv:2503.11576 p.7 Table 2 (Equations / Im2Latex-230k sub-table): SmolDocling 256M (0.11 / 0.95 / 0.96 / 0.95) vs Nougat 350M (0.62 / 0.60 / 0.60 / 0.53).",
     },
     {
         "id": "TB-17",
@@ -467,7 +467,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "According to LongBench v2's evaluation tables, what is the overall human expert accuracy and what are the expert accuracy scores on Table QA vs Knowledge Graph reasoning?",
         "expected_arxiv_ids": ["2412.15204"],
-        "expected_facts": ["53.7", "61%", "87%"],
+        "expected_facts": ["53.7", "61", "87"],
         "ground_truth": "Human experts achieve 53.7% overall accuracy on LongBench v2 (under the 15-minute limit), with 61% accuracy on Table QA and 87% accuracy on Knowledge Graph reasoning.",
         "requires_table": True,
         "answerable": True,
@@ -479,7 +479,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "In Adaptive-RAG's FLAN-T5-XL table, what EM, F1, Accuracy, and average step count does Adaptive-RAG w/ Oracle achieve on TriviaQA?",
         "expected_arxiv_ids": ["2403.14403"],
-        "expected_facts": ["61.60", "70.20", "66.40", "0.79"],
+        "expected_facts": ["61.6", "70.2", "66.4", "0.79"],
         "ground_truth": "Adaptive-RAG w/ Oracle with FLAN-T5-XL achieves 61.60 EM, 70.20 F1, and 66.40 Accuracy on TriviaQA in 0.79 average steps.",
         "requires_table": True,
         "answerable": True,
@@ -501,13 +501,13 @@ ITEMS: list[dict[str, Any]] = [
         "id": "TB-20",
         "category": "table_numeric",
         "language": "vi",
-        "question": "Trong bảng kết quả của LightRAG (so với NaiveRAG ở bảng ablation), tỷ lệ thắng tổng thể (Overall win rate) của LightRAG trên 4 tập Agriculture, CS, Legal và Mix là bao nhiêu?",
+        "question": "Trong bảng kết quả của LightRAG (so với NaiveRAG), tỷ lệ thắng tổng thể (Overall win rate) của mô hình LightRAG bản đầy đủ trên 4 tập Agriculture, CS, Legal và Mix là bao nhiêu?",
         "expected_arxiv_ids": ["2410.05779"],
-        "expected_facts": ["74.4%", "60.8%", "84.4%", "55.6%"],
-        "ground_truth": "LightRAG đạt tỷ lệ thắng Overall so với NaiveRAG là 74.4% (Agriculture), 60.8% (CS), 84.4% (Legal) và 55.6% (Mix).",
+        "expected_facts": ["67.6", "61.2", "84.8", "60.0"],
+        "ground_truth": "LightRAG bản đầy đủ đạt tỷ lệ thắng Overall so với NaiveRAG là 67.6% (Agriculture), 61.2% (CS), 84.8% (Legal) và 60.0% (Mix).",
         "requires_table": True,
         "answerable": True,
-        "source_quote": "arXiv:2410.05779 p.8 Table 2: Overall LightRAG win rates: Agriculture 74.4%, CS 60.8%, Legal 84.4%, Mix 55.6%.",
+        "source_quote": "arXiv:2410.05779 p.7 Table 1 & p.8 Table 2 (full LightRAG vs NaiveRAG): Agriculture 67.6%, CS 61.2%, Legal 84.8%, Mix 60.0%.",
     },
     # =========================================================================
     # 3. CROSS-PAPER COMPARISON / MULTI-HOP QA (20 items: 15 EN + 5 VI)
@@ -566,7 +566,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "vi",
         "question": "So sánh hướng tiếp cận đọc/truy xuất tài liệu giữa ColPali (visual retrieval) và Docling/Nougat (parsing ra text/Markdown)?",
         "expected_arxiv_ids": ["2407.01449", "2408.09869", "2308.13418"],
-        "expected_facts": ["ColPali", "image", "MaxSim", "Docling", "Nougat"],
+        "expected_facts": ["PaliGemma", "MaxSim", "TableFormer", "Markdown"],
         "ground_truth": "Docling và Nougat chuyển đổi trang PDF thành text/Markdown có cấu trúc (Docling dùng pipeline layout+TableFormer, Nougat dùng encoder-decoder VLM) trước khi chunk và index; ngược lại ColPali bỏ qua bước OCR/parsing, mã hóa thẳng ảnh trang PDF bằng PaliGemma thành multi-vector và khớp bằng MaxSim.",
         "requires_table": False,
         "answerable": True,
@@ -626,7 +626,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "vi",
         "question": "So sánh thiết kế hệ thống đa tác tử (multi-agent) giữa MetaGPT và AutoGen?",
         "expected_arxiv_ids": ["2308.00352", "2308.08155"],
-        "expected_facts": ["SOP", "MetaGPT", "AutoGen", "conversation"],
+        "expected_facts": ["SOP", "convers", "tool"],
         "ground_truth": "MetaGPT cứng hóa quy trình phát triển phần mềm theo Standard Operating Procedures (SOP) với các sản phẩm đầu ra có cấu trúc cố định theo vai trò; trong khi AutoGen tập trung vào framework linh hoạt cho phép định nghĩa các conversable agents tương tác tự do với nhau, với tool và với con người.",
         "requires_table": False,
         "answerable": True,
@@ -638,7 +638,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "Compare the evaluation scopes of AgentBench and OSWorld for benchmarking LLM agents.",
         "expected_arxiv_ids": ["2308.03688", "2404.07972"],
-        "expected_facts": ["8", "369", "Ubuntu", "multimodal"],
+        "expected_facts": ["interactive", "369", "Ubuntu", "multimodal"],
         "ground_truth": "AgentBench evaluates text-based LLM agents across 8 diverse interactive environments (OS, DB, KG, Web, Games, etc.), whereas OSWorld benchmarks multimodal GUI/OS agents on 369 real computer tasks inside live Ubuntu/Windows/macOS desktop environments.",
         "requires_table": False,
         "answerable": True,
@@ -674,8 +674,8 @@ ITEMS: list[dict[str, Any]] = [
         "language": "en",
         "question": "Compare how MemoRAG and HippoRAG 2 incorporate memory into retrieval-augmented generation.",
         "expected_arxiv_ids": ["2409.05591", "2502.14802"],
-        "expected_facts": ["global memory", "clues", "knowledge graph", "passage"],
-        "ground_truth": "MemoRAG uses a lightweight long-context memory model to compress the entire corpus and generate draft retrieval clues for a standard retriever; HippoRAG 2 uses a non-parametric knowledge graph with passage nodes and Personalized PageRank plus recognition memory.",
+        "expected_facts": ["memory", "clues", "knowledge graph", "passage"],
+        "ground_truth": "MemoRAG uses a lightweight long-context global memory model to compress the entire corpus and generate draft retrieval clues for a standard retriever; HippoRAG 2 uses a non-parametric knowledge graph with passage nodes and Personalized PageRank plus recognition memory.",
         "requires_table": False,
         "answerable": True,
         "source_quote": "arXiv:2409.05591 (compressed global memory generating clues) vs arXiv:2502.14802 (non-parametric KG + passage nodes + PPR).",
@@ -686,7 +686,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "vi",
         "question": "So sánh cách tiếp cận đánh giá RAG của RAGAS và bộ CRAG Benchmark?",
         "expected_arxiv_ids": ["2309.15217", "2406.04744"],
-        "expected_facts": ["Faithfulness", "reference-free", "4,409", "hallucination"],
+        "expected_facts": ["Faithfulness", "Answer Relevance", "Context Relevance", "4,409"],
         "ground_truth": "RAGAS là framework đánh giá tự động không cần đáp án chuẩn (reference-free) tập trung vào Faithfulness, Answer Relevance và Context Relevance; còn CRAG Benchmark là bộ dữ liệu 4,409 câu hỏi thực tế kèm Web/KG/Mock API chấm điểm theo accuracy, hallucination và missing rate.",
         "requires_table": False,
         "answerable": True,
@@ -711,10 +711,10 @@ ITEMS: list[dict[str, Any]] = [
         "question": "How do the RAG Survey (2023) and Modular RAG (2024) categorize the evolution of RAG architectures?",
         "expected_arxiv_ids": ["2312.10997", "2407.21059"],
         "expected_facts": ["Naive", "Advanced", "Modular", "LEGO"],
-        "ground_truth": "The 2023 RAG Survey defines the three-stage progression from Naive RAG to Advanced RAG to Modular RAG; the 2024 Modular RAG paper formalizes Modular RAG into a three-tier LEGO-like taxonomy of modules, sub-modules, and reconfigurable orchestration flows.",
+        "ground_truth": "The 2023 RAG Survey defines the three-stage progression from Naive RAG to Advanced RAG to Modular RAG; the 2024 Modular RAG paper formalizes Modular RAG into a three-tier LEGO-like architecture of modules, sub-modules, and operators, orchestrated into reconfigurable RAG Flows (six typical flow patterns).",
         "requires_table": False,
         "answerable": True,
-        "source_quote": "arXiv:2312.10997 (Naive/Advanced/Modular) vs arXiv:2407.21059 (LEGO-like modules, sub-modules, flows).",
+        "source_quote": "arXiv:2312.10997 (Naive/Advanced/Modular) vs arXiv:2407.21059 p.3 Sec. I (LEGO-like three-tier: modules, sub-modules, operators + six RAG Flow patterns).",
     },
     {
         "id": "CP-18",
@@ -734,7 +734,7 @@ ITEMS: list[dict[str, Any]] = [
         "language": "vi",
         "question": "DocLLM và Nougat xử lý tài liệu đa phương thức khác nhau như thế nào?",
         "expected_arxiv_ids": ["2401.00908", "2308.13418"],
-        "expected_facts": ["bounding box", "spatial", "visual", "Markdown"],
+        "expected_facts": ["DocLLM", "bounding box", "Nougat", "Markdown"],
         "ground_truth": "DocLLM mở rộng LLM dạng text bằng cơ chế disentangled spatial attention trên tọa độ bounding box (không cần vision encoder nặng); còn Nougat là mô hình visual encoder-decoder Transformer đọc trực tiếp ảnh trang PDF khoa học để sinh ra Markdown/LaTeX.",
         "requires_table": False,
         "answerable": True,
@@ -747,7 +747,7 @@ ITEMS: list[dict[str, Any]] = [
         "question": "How do LongBench and LongBench v2 differ in task design, context length, and evaluation format?",
         "expected_arxiv_ids": ["2308.14508", "2412.15204"],
         "expected_facts": ["21", "bilingual", "503", "multiple-choice"],
-        "ground_truth": "LongBench (v1) covers 21 bilingual (English/Chinese) datasets across 6 categories typically in the 4k-16k token range with generation/F1/ROUGE metrics; LongBench v2 shifts to 503 much harder multiple-choice deep-reasoning tasks spanning 8k to 2M words.",
+        "ground_truth": "LongBench (v1) covers 21 bilingual (English/Chinese) datasets across 6 categories averaging 6,711 English words / 13,386 Chinese characters (with 0-4k, 4k-8k, and 8k+ buckets in LongBench-E) using generation/F1/ROUGE metrics; LongBench v2 shifts to 503 much harder multiple-choice deep-reasoning tasks spanning 8k to 2M words.",
         "requires_table": False,
         "answerable": True,
         "source_quote": "arXiv:2308.14508 (21 bilingual tasks) vs arXiv:2412.15204 (503 MCQ tasks, 8k-2M words).",
@@ -998,28 +998,69 @@ ITEMS: list[dict[str, Any]] = [
 ]
 
 
-def main() -> int:
-    assert len(ITEMS) == 80, f"Expected 80 items, got {len(ITEMS)}"
+# Record of every item patched from `eval/carbon_audit_report.md` (4 CRITICAL + 27 WARN)
+CARBON_AUDIT_CHANGES: dict[str, tuple[str, str]] = {
+    # 4 CRITICAL fixes
+    "SP-08": ("Fixed (CRITICAL)", "Replaced ungrounded 'average' with 'inner product'; aligned GT with Sec. 3.2 expectation vector."),
+    "TB-16": ("Fixed (CRITICAL)", "Scoped question & GT explicitly to Table 2 Equations (Im2Latex-230k) sub-table."),
+    "TB-20": ("Fixed (CRITICAL)", "Fixed row mismatch: replaced '-Origin' ablation scores with full LightRAG (67.6/61.2/84.8/60.0%)."),
+    "CP-17": ("Fixed (CRITICAL)", "Fixed 3-tier taxonomy in GT to 'modules, sub-modules, and operators' + RAG Flows (Sec. I)."),
+    # 27 WARN fixes
+    "SP-03": ("Fixed (WARN)", "Dropped duplicate English 'Gaussian Mixture' from VI expected_facts (kept UMAP, GMM)."),
+    "SP-04": ("Fixed (WARN)", "Replaced short 'map' -> 'map-reduce' and 'summaries' -> stem 'summar'."),
+    "SP-06": ("Fixed (WARN)", "Removed non-v2 'Personalized PageRank' from expected_facts (kept passage, recognition memory)."),
+    "SP-09": ("Fixed (WARN)", "Relaxed rigid 'next sentence' -> 'sentence' to match 'upcoming/temporary sentence'."),
+    "SP-12": ("Fixed (WARN)", "Aligned 'lexical' -> 'sparse' matching Abstract terminology of BGE M3."),
+    "SP-13": ("Fixed (WARN)", "Removed English 'memory' from VI expected_facts (kept Actor, Evaluator, Self-Reflection)."),
+    "SP-14": ("Fixed (WARN)", "Relaxed 'Standard Operating Procedures' -> 'Operating Procedures' (Abstract uses 'Standardized')."),
+    "SP-15": ("Fixed (WARN)", "Changed 'linter' -> stem 'lint' to match both 'linter' and 'linting'."),
+    "SP-16": ("Fixed (WARN)", "Removed presupposed 'U-shaped'; enforced word-boundary matching on 'end' in metrics.py."),
+    "SP-18": ("Fixed (WARN)", "Clarified architecture/dataset in question & added RT-DETR (DocLayNet) in GT."),
+    "SP-19": ("Fixed (WARN)", "Explicitly asked for SmolDocling parameter size (256M) in question."),
+    "SP-20": ("Fixed (WARN)", "Split 'sliding window' -> 'sliding','window' and replaced Appendix-only 'listwise' -> 'permutation'."),
+    "TB-02": ("Fixed (WARN)", "Specified SelfRAG-LLaMA2-7b backbone in question & GT to disambiguate Table 1."),
+    "TB-03": ("Fixed (WARN)", "Stripped '%' & trailing zero from expected_facts (56.6, 54.9, 36.7, 36.23)."),
+    "TB-09": ("Fixed (WARN)", "Tightened numeric boundary matcher in metrics.py so '24' never matches inside '1024'."),
+    "TB-11": ("Fixed (WARN)", "Tightened numeric boundary matcher in metrics.py so '0%' never matches '10%'/'50%'."),
+    "TB-12": ("Fixed (WARN)", "Relaxed '18.00' -> '18.0' + trailing-zero-tolerant numeric matcher in metrics.py."),
+    "TB-15": ("Fixed (WARN)", "Normalized '6.20 GB'/'2.56 GB' -> '6.2'/'2.56' in expected_facts."),
+    "TB-17": ("Fixed (WARN)", "Removed inconsistent '%' suffixes ('61%', '87%' -> '61', '87')."),
+    "TB-18": ("Fixed (WARN)", "Removed rigid trailing zeros ('61.60' -> '61.6', etc.)."),
+    "CP-05": ("Fixed (WARN)", "Replaced VI-unfriendly 'image' & echoed names with PaliGemma, MaxSim, TableFormer, Markdown."),
+    "CP-10": ("Fixed (WARN)", "Replaced 'conversation' -> stem 'convers' + 'tool' matching VI ground_truth & AutoGen."),
+    "CP-11": ("Fixed (WARN)", "Replaced fragile single-digit '8' -> 'interactive'."),
+    "CP-14": ("Fixed (WARN)", "Added 'global memory' into GT & relaxed fact token to 'memory'."),
+    "CP-15": ("Fixed (WARN)", "Used RAGAS metric names + normalized Vietnamese '4.409' / '4,409' in metrics.py."),
+    "CP-19": ("Fixed (WARN)", "Replaced VI-translated adjectives 'spatial'/'visual' with DocLLM, bounding box, Nougat, Markdown."),
+    "CP-20": ("Fixed (WARN)", "Updated LongBench v1 length in GT to exact 6,711 EN words / 13,386 ZH chars (0-4k, 4k-8k, 8k+)."),
+}
+
+
+def render_review_sheet(items: list[dict[str, Any]]) -> str:
+    """Render `eval/review_sheet.md` showing human verification checkboxes and Carbon audit annotations."""
     counts: dict[str, int] = {}
-    for item in ITEMS:
-        item["verified_by_human"] = False
-        cat = item["category"]
+    verified_count = 0
+    for it in items:
+        cat = it["category"]
         counts[cat] = counts.get(cat, 0) + 1
+        if it.get("verified_by_human"):
+            verified_count += 1
 
-    with DATASET_PATH.open("w", encoding="utf-8") as f:
-        for item in ITEMS:
-            f.write(json.dumps(item, ensure_ascii=False) + "\n")
-
-    # Build human-friendly review sheet for Silver -> Gold audit
+    status_label = (
+        "Human-Verified Gold (80/80)"
+        if verified_count == len(items)
+        else f"Silver (Carbon-Audited & Patched; Human Verified: {verified_count}/{len(items)})"
+    )
     md_lines = [
         "# ArXivMind 80-Question Benchmark — Human Audit Sheet (Silver → Gold)",
         "",
-        "> **Status:** Document-grounded Silver Draft (`verified_by_human: false`).",
-        "> Review each question against the extracted `Source Quote` below. Once verified (or edited in `eval/golden_dataset.jsonl`), flip `verified_by_human` to `true` and run `eval/run_ablation.py --full`.",
+        f"> **Status:** {status_label}.",
+        "> **Tip (Clickable Checklist):** VS Code Markdown Preview checkboxes are read-only. Run `.\\backend\\.venv\\Scripts\\python.exe eval\\review_app.py` and open `http://localhost:8765` to inspect Docling source chunks, click checkboxes directly, and auto-sync both `eval/golden_dataset.jsonl` and this sheet!",
+        "> **Carbon Pre-Screening:** All **4 CRITICAL** and **27 WARN** items from `eval/carbon_audit_report.md` have been patched and tagged in the `Carbon Audit` column below (`PASS` = no error found by Carbon; still requires human check for 100% Gold).",
         "",
-        f"**Category Breakdown:** `single_paper_method={counts['single_paper_method']}`, "
-        f"`table_numeric={counts['table_numeric']}`, `cross_paper={counts['cross_paper']}`, "
-        f"`unanswerable_trap={counts['unanswerable_trap']}` (Total = **80**).",
+        f"**Category Breakdown:** `single_paper_method={counts.get('single_paper_method', 0)}`, "
+        f"`table_numeric={counts.get('table_numeric', 0)}`, `cross_paper={counts.get('cross_paper', 0)}`, "
+        f"`unanswerable_trap={counts.get('unanswerable_trap', 0)}` (Total = **{len(items)}**, Verified = **{verified_count}/{len(items)}**).",
         "",
     ]
 
@@ -1033,19 +1074,45 @@ def main() -> int:
     for cat_key, title in cat_titles.items():
         md_lines.append(f"## {title}")
         md_lines.append("")
-        md_lines.append("| Audit | ID | Lang | Question | Expected arXiv IDs | Ground Truth & Source |")
-        md_lines.append("| :---: | :---: | :---: | :--- | :--- | :--- |")
-        for it in ITEMS:
+        md_lines.append("| Human | ID | Carbon Audit | Lang | Question | Expected arXiv IDs | Ground Truth & Source |")
+        md_lines.append("| :---: | :---: | :--- | :---: | :--- | :--- | :--- |")
+        for it in items:
             if it["category"] != cat_key:
                 continue
-            ids_str = ", ".join(it["expected_arxiv_ids"]) if it["expected_arxiv_ids"] else "*None (Abstain)*"
-            gt = f"{it['ground_truth']}<br><sub>*Source:* {it['source_quote']}</sub>"
+            box = "`[x]`" if it.get("verified_by_human") else "`[ ]`"
+            badge, note = CARBON_AUDIT_CHANGES.get(it["id"], ("PASS", ""))
+            audit_cell = f"**{badge}**<br><sub>{note}</sub>" if note else "`PASS`"
+            if it["expected_arxiv_ids"]:
+                ids_str = ", ".join(
+                    f"[{aid}](https://arxiv.org/pdf/{aid})" for aid in it["expected_arxiv_ids"]
+                )
+            else:
+                ids_str = "*None (Abstain)*"
+            facts_str = ", ".join(it["expected_facts"]) if it["expected_facts"] else "*(none)*"
+            gt = (
+                f"{it['ground_truth']}<br>"
+                f"<sub>*Facts:* `{facts_str}`</sub><br>"
+                f"<sub>*Source:* {it['source_quote']}</sub>"
+            )
             q = it["question"].replace("|", "\\|")
             gt = gt.replace("|", "\\|")
-            md_lines.append(f"| `[ ]` | **{it['id']}** | `{it['language']}` | {q} | `{ids_str}` | {gt} |")
+            audit_cell = audit_cell.replace("|", "\\|")
+            md_lines.append(f"| {box} | **{it['id']}** | {audit_cell} | `{it['language']}` | {q} | {ids_str} | {gt} |")
         md_lines.append("")
 
-    REVIEW_SHEET_PATH.write_text("\n".join(md_lines), encoding="utf-8")
+    return "\n".join(md_lines)
+
+
+def main() -> int:
+    assert len(ITEMS) == 80, f"Expected 80 items, got {len(ITEMS)}"
+    for item in ITEMS:
+        item["verified_by_human"] = False
+
+    with DATASET_PATH.open("w", encoding="utf-8") as f:
+        for item in ITEMS:
+            f.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+    REVIEW_SHEET_PATH.write_text(render_review_sheet(ITEMS), encoding="utf-8")
     print(f"Generated {DATASET_PATH} ({len(ITEMS)} items) and {REVIEW_SHEET_PATH}")
     return 0
 

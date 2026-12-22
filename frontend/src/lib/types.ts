@@ -105,6 +105,10 @@ export interface AblationStage {
 export interface BenchmarkResponse {
   status: string;
   corpus_version: string;
+  sample_size?: number;
+  total_dataset_size?: number;
+  dataset_status?: string;
+  generated_at?: string;
   stages: AblationStage[];
   category_breakdown: Record<string, Record<string, Record<string, number | null>>>;
   notes: string;

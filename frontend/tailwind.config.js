@@ -4,20 +4,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        electric: "#3E6AE1",
-        "electric-hover": "#3457B1",
-        carbon: "#171A20",
-        graphite: "#393C41",
-        pewter: "#5C5E62",
-        "silver-fog": "#8E8E8E",
-        "light-ash": "#F4F4F4",
-        "cloud-gray": "#EEEEEE",
-        "pale-silver": "#D0D1D2",
+        electric: "var(--color-electric)",
+        "electric-hover": "var(--color-electric-hover)",
+        carbon: "var(--color-carbon)",
+        graphite: "var(--color-graphite)",
+        pewter: "var(--color-pewter)",
+        "silver-fog": "var(--color-silver-fog)",
+        "light-ash": "var(--color-light-ash)",
+        "cloud-gray": "var(--color-cloud-gray)",
+        "pale-silver": "var(--color-pale-silver)",
+        scrim: "var(--color-scrim)",
       },
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', "Inter", "-apple-system", "Arial", "sans-serif"],
-        sans: ["Inter", "-apple-system", "Arial", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ['"DM Sans"', "-apple-system", "Arial", "sans-serif"],
+        sans: ['"DM Sans"', "-apple-system", "Arial", "sans-serif"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       borderRadius: {
         btn: "4px",

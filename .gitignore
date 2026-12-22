@@ -71,3 +71,11 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# =============================================================================
+# Local AI Agent Skills & Tooling Caches
+# =============================================================================
+.agents/
+.impeccable/
+skills-lock.json
+

@@ -22,7 +22,6 @@ function PageFallback({ label }: { label: string }) {
 export function App() {
   const [activeTab, setActiveTab] = useState<PageTab>("research");
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
-  const [hasActiveChat, setHasActiveChat] = useState(false);
   const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,24 +41,17 @@ export function App() {
     setActiveTab("research");
   };
 
-  const navSurface = activeTab === "research" && !hasActiveChat ? "dark" : "light";
-
   return (
     <div className="min-h-screen bg-white text-graphite">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
-      <Navbar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        apiOnline={apiOnline}
-        surface={navSurface}
-      />
+      <Navbar activeTab={activeTab} onSelectTab={setActiveTab} apiOnline={apiOnline} />
       {activeTab === "research" && (
         <ChatPage
-          onThreadActiveChange={setHasActiveChat}
           initialQuery={queuedPrompt}
           onInitialQueryConsumed={() => setQueuedPrompt(null)}
+          onNavigateTab={setActiveTab}
         />
       )}
       {activeTab === "compare" && (

@@ -30,10 +30,15 @@ const ARCHITECTURE_DIFF = [
   },
 ];
 
+// Preserve the latest comparison across tab switches within the current session
+let cachedCompareState: { query: string; result: CompareResponse } | null = null;
+
 export function ComparePage() {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => cachedCompareState?.query ?? "");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<CompareResponse | null>(null);
+  const [result, setResult] = useState<CompareResponse | null>(
+    () => cachedCompareState?.result ?? null
+  );
   const [error, setError] = useState<string | null>(null);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
 
@@ -74,6 +79,7 @@ export function ComparePage() {
 
     try {
       const data = await runCompare(q, false, controller.signal);
+      cachedCompareState = { query: q, result: data };
       setResult(data);
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
@@ -197,7 +203,7 @@ export function ComparePage() {
               type="button"
               onClick={() => handleRun(sp.query)}
               disabled={loading}
-              className="group min-w-0 border-t border-cloud-gray px-2 py-4 text-left transition-colors duration-330 ease-tesla hover:bg-light-ash disabled:opacity-50"
+              className="group min-h-[56px] min-w-0 border-t border-cloud-gray px-2 py-4 text-left transition-colors duration-330 ease-tesla hover:bg-light-ash disabled:opacity-50"
             >
               <div className="text-[12.5px] text-pewter">{sp.category}</div>
               <div className="mt-1 break-words text-[15px] font-medium text-carbon transition-colors duration-330 ease-tesla group-hover:text-electric">
@@ -245,7 +251,7 @@ export function ComparePage() {
                         href={`https://arxiv.org/abs/${aid}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-link py-1 font-mono text-[12.5px]"
+                        className="text-link touch-target inline-flex items-center font-mono text-[12.5px]"
                       >
                         arXiv:{aid}
                       </a>
@@ -310,7 +316,7 @@ export function ComparePage() {
                           href={`https://arxiv.org/abs/${aid}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-link py-1 font-mono text-[12.5px] text-carbon"
+                          className="text-link touch-target inline-flex items-center font-mono text-[12.5px] text-carbon"
                         >
                           arXiv:{aid}
                         </a>
@@ -323,10 +329,31 @@ export function ComparePage() {
           </div>
         </section>
       ) : (
-        <section className="border-t border-cloud-gray bg-light-ash py-14 sm:py-16">
+        <section className="safe-footer border-t border-cloud-gray bg-light-ash pt-14 sm:pt-16">
           <div className="mx-auto max-w-[1383px] px-5 sm:px-8">
             <h2 className="text-[17px] font-medium text-carbon">What changes between pipelines</h2>
-            <div className="mt-6 overflow-x-auto bg-white">
+
+            {/* Mobile stacked specification view (<md) — zero horizontal table scrolling */}
+            <div className="mt-6 space-y-3 md:hidden">
+              {ARCHITECTURE_DIFF.map((row) => (
+                <dl key={row.dimension} className="rounded-btn bg-white p-4 text-[13.5px]">
+                  <dt className="font-medium text-carbon">{row.dimension}</dt>
+                  <dd className="mt-2.5 border-t border-cloud-gray pt-2.5">
+                    <span className="block text-[12px] text-pewter">Stage 1: Naive Baseline</span>
+                    <span className="mt-0.5 block text-pewter">{row.naive}</span>
+                  </dd>
+                  <dd className="mt-2.5 border-t border-cloud-gray pt-2.5">
+                    <span className="block text-[12px] font-medium text-electric">
+                      Stage 4: ArXivMind
+                    </span>
+                    <span className="mt-0.5 block text-graphite">{row.advanced}</span>
+                  </dd>
+                </dl>
+              ))}
+            </div>
+
+            {/* Desktop & tablet 3-column table (md+) */}
+            <div className="mt-6 hidden overflow-x-auto bg-white md:block">
               <table className="w-full text-left text-[13.5px]">
                 <thead>
                   <tr className="border-b border-pale-silver text-carbon">

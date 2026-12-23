@@ -16,7 +16,11 @@
   --color-white: #ffffff;
   --color-scrim: rgba(128, 128, 128, 0.65);
   --color-frost-light: rgba(255, 255, 255, 0.85);
-  --color-frost-dark: rgba(23, 26, 32, 0.86);
+  --color-on-dark-surface: rgba(255, 255, 255, 0.03);
+  --color-on-dark-line: rgba(255, 255, 255, 0.26);
+  --color-on-dark-arrow: rgba(255, 255, 255, 0.4);
+  --color-on-dark-muted: rgba(255, 255, 255, 0.68);
+  --color-electric-tint: rgba(62, 106, 225, 0.14);
   --ease-tesla: cubic-bezier(0.5, 0, 0, 0.75);
 }
 
@@ -86,6 +90,15 @@
     height: calc(100dvh - 56px);
   }
 
+  /* Safe-area inset support for notched phones & home indicators */
+  .safe-bottom {
+    padding-bottom: max(0.875rem, env(safe-area-inset-bottom));
+  }
+
+  .safe-footer {
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  }
+
   /* Skip-to-content link visible only on keyboard focus */
   .skip-link {
     position: absolute;
@@ -124,6 +137,10 @@
     background-color: var(--color-electric-hover);
   }
 
+  .btn-primary:active:not(:disabled) {
+    background-color: var(--color-electric-hover);
+  }
+
   .btn-primary:disabled {
     opacity: 0.42;
     cursor: not-allowed;
@@ -147,6 +164,10 @@
     background-color: var(--color-cloud-gray);
   }
 
+  .btn-secondary:active:not(:disabled) {
+    background-color: var(--color-pale-silver);
+  }
+
   .btn-secondary:disabled {
     opacity: 0.45;
     cursor: not-allowed;
@@ -154,6 +175,7 @@
 
   /* Navigation button — 4px radius, 32px height, color-only feedback */
   .nav-btn {
+    color: var(--color-carbon);
     font-size: 14px;
     font-weight: 500;
     border-radius: 4px;
@@ -164,34 +186,14 @@
       color 0.33s var(--ease-tesla);
   }
 
-  .nav-btn-light {
-    color: var(--color-carbon);
-  }
-
-  .nav-btn-light:hover,
-  .nav-btn-light-active {
+  .nav-btn:hover,
+  .nav-btn-active {
     background-color: var(--color-light-ash);
     color: var(--color-carbon);
   }
 
-  .nav-btn-dark {
-    color: rgba(255, 255, 255, 0.88);
-  }
-
-  .nav-btn-dark:hover,
-  .nav-btn-dark-active {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: var(--color-white);
-  }
-
   .frosted-nav {
     background-color: var(--color-frost-light);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  .frosted-nav-dark {
-    background-color: var(--color-frost-dark);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
@@ -223,6 +225,19 @@
   .corpus-item {
     content-visibility: auto;
     contain-intrinsic-size: auto 210px;
+  }
+
+  /* Adaptive touch ergonomics for coarse pointers (phones, tablets, touch laptops) */
+  .touch-target {
+    min-height: 36px;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn-primary,
+  .btn-secondary,
+  .touch-target {
+    min-height: 44px;
   }
 }
 

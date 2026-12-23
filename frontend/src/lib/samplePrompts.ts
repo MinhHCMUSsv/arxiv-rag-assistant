@@ -3,6 +3,7 @@ export interface SamplePrompt {
   category: string;
   title: string;
   query: string;
+  lang?: "en" | "vi";
 }
 
 export const RESEARCH_SAMPLE_PROMPTS: SamplePrompt[] = [
@@ -26,6 +27,7 @@ export const RESEARCH_SAMPLE_PROMPTS: SamplePrompt[] = [
     title: "HippoRAG 2 trên MuSiQue và HotpotQA",
     query:
       "Theo bảng kết quả F1 của HippoRAG 2 (dùng Llama-3.3-70B-Instruct), HippoRAG 2 đạt bao nhiêu điểm trên MuSiQue, HotpotQA và điểm trung bình so với HippoRAG bản cũ?",
+    lang: "vi",
   },
   {
     id: "abstention-trap",

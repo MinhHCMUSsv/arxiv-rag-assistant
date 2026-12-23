@@ -1,20 +1,23 @@
 import { ArrowUp, PanelRightClose, PanelRightOpen, RotateCcw, Square } from "lucide-react";
 import { lazy, memo, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { PipelineSchematic } from "../components/PipelineSchematic";
+import { LandingShowroom } from "../components/LandingShowroom";
+import type { PageTab } from "../components/Navbar";
 import { streamChat } from "../lib/api";
-import { RESEARCH_SAMPLE_PROMPTS } from "../lib/samplePrompts";
 import type { ChatMessage, ConversationTurn } from "../lib/types";
 
 const MarkdownRenderer = lazy(() => import("../components/MarkdownRenderer"));
 const InspectorPanel = lazy(() => import("../components/InspectorPanel"));
 
 interface ChatPageProps {
-  onThreadActiveChange?: (active: boolean) => void;
   initialQuery?: string | null;
   onInitialQueryConsumed?: () => void;
+  onNavigateTab?: (tab: PageTab) => void;
 }
 
 const MAX_QUERY_LEN = 1200;
+const VI_DIACRITICS_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const ROUTE_SHORT: Record<string, string> = {
   single_paper: "Single paper",
@@ -68,7 +71,7 @@ const AssistantTurnRow = memo(function AssistantTurnRow({
             <button
               type="button"
               onClick={() => onOpenCitations(turn.id)}
-              className="text-link py-1.5 text-[12.5px]"
+              className="text-link touch-target inline-flex items-center text-[12.5px]"
             >
               Evidence ({turn.citations.length})
             </button>
@@ -76,7 +79,7 @@ const AssistantTurnRow = memo(function AssistantTurnRow({
           <button
             type="button"
             onClick={() => onOpenTrace(turn.id)}
-            className="text-link py-1.5 text-[12.5px]"
+            className="text-link touch-target inline-flex items-center text-[12.5px]"
           >
             Trace
           </button>
@@ -109,9 +112,9 @@ const AssistantTurnRow = memo(function AssistantTurnRow({
 });
 
 export function ChatPage({
-  onThreadActiveChange,
   initialQuery,
   onInitialQueryConsumed,
+  onNavigateTab,
 }: ChatPageProps) {
   const [turns, setTurns] = useState<ConversationTurn[]>([]);
   const [input, setInput] = useState("");
@@ -128,14 +131,12 @@ export function ChatPage({
 
   const abortRef = useRef<AbortController | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const mobileDialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const turnsRef = useRef<ConversationTurn[]>(turns);
   const rafIdRef = useRef<number | null>(null);
   const tokenBufferRef = useRef<{ turnId: string; text: string } | null>(null);
   turnsRef.current = turns;
-
-  useEffect(() => {
-    onThreadActiveChange?.(turns.length > 0);
-  }, [turns.length, onThreadActiveChange]);
 
   // Abort any in-flight SSE stream & cancel pending rAF on unmount
   useEffect(() => {
@@ -147,14 +148,38 @@ export function ChatPage({
     };
   }, []);
 
-  // Close mobile inspector dialog on Escape
+  // Mobile inspector dialog: save/restore focus, Escape close, and Tab focus trap
   useEffect(() => {
     if (!mobileInspectorOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileInspectorOpen(false);
+      if (e.key === "Escape") {
+        setMobileInspectorOpen(false);
+        return;
+      }
+      if (e.key === "Tab" && mobileDialogRef.current) {
+        const focusables = Array.from(
+          mobileDialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus();
+    };
   }, [mobileInspectorOpen]);
 
   // Smart sticky-bottom scrolling: only scrolls when user is already near bottom
@@ -378,112 +403,19 @@ export function ChatPage({
    * ----------------------------------------------------------------------- */
   if (turns.length === 0) {
     return (
-      <main id="main-content">
-        <section className="bg-carbon px-5 pb-14 pt-16 text-white sm:px-8 sm:pb-20 sm:pt-24">
-          <div className="mx-auto max-w-[960px] text-center">
-            <h1 className="font-display text-[30px] font-medium leading-[1.18] text-white sm:text-[40px]">
-              Cross-paper scientific intelligence
-            </h1>
-            <p className="mx-auto mt-4 max-w-[580px] text-[15px] font-normal leading-[1.55] text-white/75 sm:text-[16px]">
-              Query 45 curated arXiv papers across RAG, LLM Agents, and Document AI with intact
-              Docling tables, hybrid retrieval, and verifiable inline citations.
-            </p>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSend();
-              }}
-              noValidate
-              className="mx-auto mt-9 flex max-w-[680px] flex-col gap-2.5 sm:flex-row"
-            >
-              <label htmlFor="showroom-query" className="sr-only">
-                Ask a research question across 45 arXiv papers
-              </label>
-              <input
-                id="showroom-query"
-                type="text"
-                value={input}
-                onChange={(e) => {
-                  setInput(e.target.value);
-                  if (validationMsg) setValidationMsg(null);
-                }}
-                placeholder="Ask a research question in English or Vietnamese..."
-                aria-invalid={Boolean(validationMsg)}
-                aria-describedby={validationMsg ? "showroom-query-error" : undefined}
-                className="input-field min-h-[44px] flex-1 rounded-btn border border-transparent bg-white px-4 py-2.5 text-[16px] text-carbon transition-colors duration-330 ease-tesla focus:border-electric focus:outline-none sm:text-[14px]"
-                maxLength={MAX_QUERY_LEN}
-              />
-              <button
-                type="submit"
-                className="btn-primary flex items-center justify-center gap-2 px-6 sm:w-[152px]"
-              >
-                Ask
-                <ArrowUp className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </form>
-
-            {validationMsg && (
-              <p
-                id="showroom-query-error"
-                role="alert"
-                className="mx-auto mt-2.5 max-w-[680px] text-left text-[13px] text-white/85"
-              >
-                {validationMsg}
-              </p>
-            )}
-
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-white/75">
-              <label className="flex min-h-[36px] cursor-pointer items-center gap-2 py-1 transition-colors duration-330 ease-tesla hover:text-white">
-                <input
-                  type="checkbox"
-                  checked={useCache}
-                  onChange={(e) => setUseCache(e.target.checked)}
-                  className="h-4 w-4 accent-electric"
-                />
-                Use 2-Tier Semantic Cache
-              </label>
-              <span className="hidden text-white/65 sm:inline">
-                4,417 contextual chunks and 499 Markdown tables
-              </span>
-            </div>
-
-            <div className="mt-12 border-t border-white/10 pt-10 sm:mt-16">
-              <PipelineSchematic />
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-white px-5 py-14 sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-[960px]">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-              <h2 className="text-[17px] font-medium text-carbon">Try a benchmark question</h2>
-              <p className="text-[13.5px] text-pewter">
-                Each prompt exercises a distinct stage of the Corrective RAG pipeline.
-              </p>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-2 md:grid-cols-2">
-              {RESEARCH_SAMPLE_PROMPTS.map((sp) => (
-                <button
-                  key={sp.id}
-                  type="button"
-                  onClick={() => handleSend(sp.query)}
-                  className="group min-w-0 border-t border-cloud-gray px-2 py-6 text-left transition-colors duration-330 ease-tesla hover:bg-light-ash"
-                >
-                  <div className="text-[12.5px] font-normal text-pewter">{sp.category}</div>
-                  <div className="mt-1.5 break-words text-[17px] font-medium text-carbon transition-colors duration-330 ease-tesla group-hover:text-electric">
-                    {sp.title}
-                  </div>
-                  <p className="mt-2 line-clamp-2 max-w-[54ch] text-[14px] leading-relaxed text-pewter">
-                    {sp.query}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
+      <LandingShowroom
+        input={input}
+        onInputChange={(val) => {
+          setInput(val);
+          if (validationMsg) setValidationMsg(null);
+        }}
+        useCache={useCache}
+        onUseCacheChange={setUseCache}
+        validationMsg={validationMsg}
+        maxQueryLen={MAX_QUERY_LEN}
+        onSubmitQuery={handleSend}
+        onNavigateTab={onNavigateTab}
+      />
     );
   }
 
@@ -498,25 +430,28 @@ export function ChatPage({
       <div className="relative flex min-w-0 flex-1 flex-col bg-white">
         <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-5 pb-12 pt-8 sm:px-10">
           <div className="mx-auto max-w-[720px] space-y-8">
-            {turns.map((turn) => (
-              <div key={turn.id} className="min-w-0">
-                {turn.role === "user" ? (
-                  <div className="flex justify-end">
-                    <div className="max-w-[85%] break-words rounded-btn bg-light-ash px-4 py-3 text-[14.5px] leading-relaxed text-carbon">
-                      {turn.content}
+            {turns.map((turn) => {
+              const turnLang = VI_DIACRITICS_RE.test(turn.content) ? "vi" : undefined;
+              return (
+                <div key={turn.id} lang={turnLang} className="min-w-0">
+                  {turn.role === "user" ? (
+                    <div className="flex justify-end">
+                      <div className="max-w-[85%] break-words rounded-btn bg-light-ash px-4 py-3 text-[14.5px] leading-relaxed text-carbon">
+                        {turn.content}
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <AssistantTurnRow
-                    turn={turn}
-                    isActive={activeAssistantTurn?.id === turn.id}
-                    onOpenCitations={handleOpenCitations}
-                    onOpenTrace={handleOpenTrace}
-                    onCitationClick={handleCitationClick}
-                  />
-                )}
-              </div>
-            ))}
+                  ) : (
+                    <AssistantTurnRow
+                      turn={turn}
+                      isActive={activeAssistantTurn?.id === turn.id}
+                      onOpenCitations={handleOpenCitations}
+                      onOpenTrace={handleOpenTrace}
+                      onCitationClick={handleCitationClick}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           {errorMsg && (
@@ -538,7 +473,7 @@ export function ChatPage({
           )}
         </div>
 
-        <div className="border-t border-cloud-gray bg-white px-5 py-3.5 sm:px-10">
+        <div className="safe-bottom border-t border-cloud-gray bg-white px-5 pt-3.5 sm:px-10">
           <div className="mx-auto max-w-[720px]">
             <form
               onSubmit={(e) => {
@@ -603,7 +538,7 @@ export function ChatPage({
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-pewter">
               <div className="flex items-center gap-5">
-                <label className="flex min-h-[36px] cursor-pointer items-center gap-2 py-1">
+                <label className="touch-target flex cursor-pointer items-center gap-2 py-1">
                   <input
                     type="checkbox"
                     checked={useCache}
@@ -615,7 +550,7 @@ export function ChatPage({
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="flex min-h-[36px] items-center gap-1.5 py-1 text-pewter transition-colors duration-330 ease-tesla hover:text-carbon"
+                  className="touch-target flex items-center gap-1.5 py-1 text-pewter transition-colors duration-330 ease-tesla hover:text-carbon"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   New conversation
@@ -625,7 +560,7 @@ export function ChatPage({
               <button
                 type="button"
                 onClick={() => setInspectorOpen((prev) => !prev)}
-                className="hidden min-h-[36px] items-center gap-1.5 py-1 text-pewter transition-colors duration-330 ease-tesla hover:text-carbon lg:flex"
+                className="touch-target hidden items-center gap-1.5 py-1 text-pewter transition-colors duration-330 ease-tesla hover:text-carbon lg:flex"
               >
                 {inspectorOpen ? (
                   <>
@@ -643,7 +578,7 @@ export function ChatPage({
               <button
                 type="button"
                 onClick={() => setMobileInspectorOpen(true)}
-                className="flex min-h-[40px] items-center gap-1.5 px-2 text-carbon lg:hidden"
+                className="flex min-h-[44px] items-center gap-1.5 px-2 text-carbon lg:hidden"
               >
                 <PanelRightOpen className="h-4 w-4" aria-hidden="true" />
                 Inspector
@@ -688,7 +623,7 @@ export function ChatPage({
             if (e.target === e.currentTarget) setMobileInspectorOpen(false);
           }}
         >
-          <div className="h-full w-full max-w-md bg-white">
+          <div ref={mobileDialogRef} className="h-full w-full max-w-md bg-white">
             <Suspense
               fallback={
                 <div className="p-6 text-[13px] text-pewter">Loading trace inspector...</div>

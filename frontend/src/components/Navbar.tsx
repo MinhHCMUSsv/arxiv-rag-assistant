@@ -7,7 +7,6 @@ interface NavbarProps {
   activeTab: PageTab;
   onSelectTab: (tab: PageTab) => void;
   apiOnline: boolean | null;
-  surface?: "light" | "dark";
 }
 
 const NAV_ITEMS: { id: PageTab; label: string }[] = [
@@ -16,14 +15,8 @@ const NAV_ITEMS: { id: PageTab; label: string }[] = [
   { id: "benchmark", label: "Benchmark" },
 ];
 
-export function Navbar({
-  activeTab,
-  onSelectTab,
-  apiOnline,
-  surface = "light",
-}: NavbarProps) {
+export function Navbar({ activeTab, onSelectTab, apiOnline }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isDark = surface === "dark";
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -35,11 +28,7 @@ export function Navbar({
   }, [mobileOpen]);
 
   return (
-    <header
-      className={`sticky top-0 z-40 transition-colors duration-330 ease-tesla ${
-        isDark ? "frosted-nav-dark" : "frosted-nav border-b border-cloud-gray"
-      }`}
-    >
+    <header className="frosted-nav sticky top-0 z-40 border-b border-cloud-gray">
       <div className="mx-auto grid h-14 max-w-[1383px] grid-cols-2 items-center px-5 sm:px-8 md:grid-cols-3">
         {/* Left: spaced geometric wordmark */}
         <div className="flex items-center">
@@ -49,11 +38,7 @@ export function Navbar({
               onSelectTab("research");
               setMobileOpen(false);
             }}
-            className={`min-h-[40px] font-display text-[14px] font-medium tracking-[0.24em] transition-colors duration-330 ease-tesla ${
-              isDark
-                ? "text-white hover:text-white/75"
-                : "text-carbon hover:text-pewter"
-            }`}
+            className="min-h-[40px] font-display text-[14px] font-medium tracking-[0.24em] text-carbon transition-colors duration-330 ease-tesla hover:text-pewter"
           >
             ARXIVMIND
           </button>
@@ -66,19 +51,12 @@ export function Navbar({
         >
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
-            const toneClass = isDark
-              ? active
-                ? "nav-btn-dark nav-btn-dark-active"
-                : "nav-btn-dark"
-              : active
-                ? "nav-btn-light nav-btn-light-active"
-                : "nav-btn-light";
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`nav-btn ${toneClass}`}
+                className={`nav-btn ${active ? "nav-btn-active" : ""}`}
                 aria-current={active ? "page" : undefined}
               >
                 {item.label}
@@ -89,20 +67,14 @@ export function Navbar({
 
         {/* Right: quiet status & source link */}
         <div className="hidden items-center justify-end gap-6 md:flex">
-          <span
-            className={`flex items-center gap-2 text-[13px] font-normal ${
-              isDark ? "text-white/75" : "text-pewter"
-            }`}
-          >
+          <span className="flex items-center gap-2 text-[13px] font-normal text-pewter">
             <span
               aria-hidden="true"
               className={`inline-block h-1.5 w-1.5 rounded-full ${
                 apiOnline === true
                   ? "bg-electric"
                   : apiOnline === false
-                    ? isDark
-                      ? "bg-white/40"
-                      : "bg-pale-silver"
+                    ? "bg-pale-silver"
                     : "bg-silver-fog"
               }`}
             />
@@ -116,11 +88,7 @@ export function Navbar({
             href="https://github.com/MinhHCMUSsv/arxiv-rag-assistant"
             target="_blank"
             rel="noreferrer"
-            className={`text-[14px] font-normal transition-colors duration-330 ease-tesla ${
-              isDark
-                ? "text-white/80 hover:text-white"
-                : "text-pewter hover:text-carbon"
-            }`}
+            className="text-link text-[14px]"
           >
             GitHub
           </a>
@@ -131,9 +99,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-btn transition-colors duration-330 ease-tesla ${
-              isDark ? "nav-btn-dark" : "nav-btn-light"
-            }`}
+            className="nav-btn flex min-h-[44px] min-w-[44px] items-center justify-center p-0"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
@@ -152,11 +118,7 @@ export function Navbar({
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className={`border-t px-5 py-4 md:hidden ${
-            isDark
-              ? "border-white/10 bg-carbon text-white"
-              : "border-cloud-gray bg-white text-carbon"
-          }`}
+          className="border-t border-cloud-gray bg-white px-5 py-4 text-carbon md:hidden"
         >
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
@@ -171,24 +133,14 @@ export function Navbar({
                   }}
                   aria-current={active ? "page" : undefined}
                   className={`nav-btn flex min-h-[44px] items-center text-left ${
-                    isDark
-                      ? active
-                        ? "nav-btn-dark nav-btn-dark-active"
-                        : "nav-btn-dark"
-                      : active
-                        ? "nav-btn-light nav-btn-light-active"
-                        : "nav-btn-light"
+                    active ? "nav-btn-active" : ""
                   }`}
                 >
                   {item.label}
                 </button>
               );
             })}
-            <div
-              className={`mt-3 flex items-center justify-between border-t pt-3 text-[13px] ${
-                isDark ? "border-white/10 text-white/75" : "border-cloud-gray text-pewter"
-              }`}
-            >
+            <div className="mt-3 flex items-center justify-between border-t border-cloud-gray pt-3 text-[13px] text-pewter">
               <span>
                 {apiOnline === true
                   ? "45 papers indexed"
@@ -200,7 +152,7 @@ export function Navbar({
                 href="https://github.com/MinhHCMUSsv/arxiv-rag-assistant"
                 target="_blank"
                 rel="noreferrer"
-                className={`py-2 ${isDark ? "text-white" : "text-carbon"}`}
+                className="py-2 text-carbon"
               >
                 GitHub
               </a>

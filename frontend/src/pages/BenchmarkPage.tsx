@@ -318,12 +318,12 @@ export function BenchmarkPage({ onAskPaper }: BenchmarkPageProps) {
               <div>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-[17px] font-medium text-carbon">Stage breakdown</h2>
-                  <div className="flex items-center gap-1 rounded-btn bg-white p-0.5 text-[12px]">
+                  <div className="flex items-center gap-1 rounded-btn bg-white p-1 text-[12.5px]">
                     <button
                       type="button"
                       aria-pressed={tableView === "retrieval"}
                       onClick={() => setTableView("retrieval")}
-                      className={`rounded-btn px-2.5 py-1 font-medium transition-colors duration-330 ease-tesla ${
+                      className={`touch-target rounded-btn px-3 py-1.5 font-medium transition-colors duration-330 ease-tesla sm:min-h-[32px] sm:py-1 ${
                         tableView === "retrieval"
                           ? "bg-carbon text-white"
                           : "text-pewter hover:text-carbon"
@@ -335,7 +335,7 @@ export function BenchmarkPage({ onAskPaper }: BenchmarkPageProps) {
                       type="button"
                       aria-pressed={tableView === "quality"}
                       onClick={() => setTableView("quality")}
-                      className={`rounded-btn px-2.5 py-1 font-medium transition-colors duration-330 ease-tesla ${
+                      className={`touch-target rounded-btn px-3 py-1.5 font-medium transition-colors duration-330 ease-tesla sm:min-h-[32px] sm:py-1 ${
                         tableView === "quality"
                           ? "bg-carbon text-white"
                           : "text-pewter hover:text-carbon"
@@ -531,7 +531,7 @@ export function BenchmarkPage({ onAskPaper }: BenchmarkPageProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setCategory(cat)}
-                  className={`min-h-[36px] rounded-btn px-4 py-1.5 text-[13.5px] font-medium transition-colors duration-330 ease-tesla ${
+                  className={`touch-target rounded-btn px-4 py-1.5 text-[13.5px] font-medium transition-colors duration-330 ease-tesla ${
                     active
                       ? "bg-carbon text-white"
                       : "bg-light-ash text-graphite hover:bg-cloud-gray"
@@ -593,7 +593,7 @@ export function BenchmarkPage({ onAskPaper }: BenchmarkPageProps) {
                   </p>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center gap-6 text-[13.5px]">
+                <div className="mt-4 flex flex-wrap items-center gap-6 text-[13.5px]">
                   {onAskPaper && (
                     <button
                       type="button"
@@ -602,7 +602,7 @@ export function BenchmarkPage({ onAskPaper }: BenchmarkPageProps) {
                           `Summarize the core architecture, key empirical results, and limitations of ${paper.short_name} (arXiv:${paper.arxiv_id}).`
                         )
                       }
-                      className="text-link py-1.5 font-medium text-carbon"
+                      className="text-link touch-target inline-flex items-center font-medium text-carbon"
                     >
                       Ask paper
                     </button>
@@ -611,7 +611,7 @@ export function BenchmarkPage({ onAskPaper }: BenchmarkPageProps) {
                     href={paper.abs_url || `https://arxiv.org/abs/${paper.arxiv_id}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-link py-1.5"
+                    className="text-link touch-target inline-flex items-center"
                   >
                     Abstract
                   </a>
@@ -619,7 +619,7 @@ export function BenchmarkPage({ onAskPaper }: BenchmarkPageProps) {
                     href={paper.pdf_url || `https://arxiv.org/pdf/${paper.arxiv_id}.pdf`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-link py-1.5"
+                    className="text-link touch-target inline-flex items-center"
                   >
                     PDF
                   </a>
@@ -630,7 +630,7 @@ export function BenchmarkPage({ onAskPaper }: BenchmarkPageProps) {
         )}
       </section>
 
-      <footer className="border-t border-cloud-gray bg-white py-8 text-center text-[12.5px] text-pewter">
+      <footer className="safe-footer border-t border-cloud-gray bg-white pt-8 text-center text-[12.5px] text-pewter">
         ArXivMind by Tang Nhat Minh. Design system adapted from{" "}
         <a
           href="https://github.com/VoltAgent/awesome-design-md"
